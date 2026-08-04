@@ -40,8 +40,7 @@ export type PortfolioProject = {
   slug: string;
   short_description: string | null;
   thumbnail_url: string | null;
-  client_id: string | null;
-  category_id: string | null;
+  features: string[];
   project_duration: string | null;
   live_url: string | null;
   github_url: string | null;
@@ -56,7 +55,7 @@ export type PortfolioProject = {
 
 /** Project portfolio dengan relasi (untuk display) */
 export type PortfolioProjectWithRelations = PortfolioProject & {
-  category: PortfolioCategory | null;
+  categories: PortfolioCategory[];
   technologies: PortfolioTechnology[];
   gallery_images: GalleryImage[];
 };

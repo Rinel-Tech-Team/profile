@@ -3,7 +3,7 @@
 
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { toggleFeatured, deleteProject } from "@/core/actions/portfolio";
@@ -20,6 +20,7 @@ import {
   Trash2,
   ImageIcon,
   Trophy,
+  X,
 } from "lucide-react";
 
 type Props = {
@@ -30,6 +31,7 @@ type Props = {
 export function FeaturedClient({ initialProjects, categories }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [viewingProject, setViewingProject] = useState<PortfolioProjectWithRelations | null>(null);
 
   const handleRemoveFeatured = (id: string, name: string) => {
     if (!confirm(`Hapus "${name}" dari Featured?`)) return;
@@ -149,11 +151,13 @@ export function FeaturedClient({ initialProjects, categories }: Props) {
                 )}
 
                 {/* Category */}
-                {project.category && (
-                  <div className="mt-3">
-                    <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-600">
-                      {project.category.name}
-                    </span>
+                {project.categories && project.categories.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1">
+                    {project.categories.map((c) => (
+                      <span key={c.id} className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-600">
+                        {c.name}
+                      </span>
+                    ))}
                   </div>
                 )}
 
@@ -179,6 +183,13 @@ export function FeaturedClient({ initialProjects, categories }: Props) {
                   </div>
 
                   <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => setViewingProject(project)}
+                      className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-brand-50 hover:text-brand-500"
+                      title="Lihat Detail"
+                    >
+                      <Eye size={15} />
+                    </button>
                     {project.live_url && (
                       <a
                         href={project.live_url}
@@ -220,6 +231,103 @@ export function FeaturedClient({ initialProjects, categories }: Props) {
             </div>
           ))}
         </div>
+      )}
+      {/* Detail Modal */}
+      {viewingProject && (
+        <>
+          <div
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
+            onClick={() => setViewingProject(null)}
+          />
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-theme-xl"
+              style={{ animation: "dropdownFadeIn 0.2s ease-out" }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 sticky top-0 bg-white/95 backdrop-blur z-10">
+                <h2 className="text-lg font-semibold text-gray-900">
+                  Detail Proyek
+                </h2>
+                <button
+                  onClick={() => setViewingProject(null)}
+                  className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+              <div className="p-6">
+                <div className="flex flex-col gap-6">
+                  {viewingProject.thumbnail_url && (
+                    <img src={viewingProject.thumbnail_url} alt="Thumbnail" className="w-full h-auto rounded-lg object-cover aspect-video bg-gray-100" />
+                  )}
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-1">{viewingProject.project_name}</h3>
+                    {viewingProject.short_description && (
+                      <p className="text-sm text-gray-600">{viewingProject.short_description}</p>
+                    )}
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Kategori</h4>
+                      <div className="flex flex-wrap gap-1">
+                        {viewingProject.categories && viewingProject.categories.length > 0 ? viewingProject.categories.map(c => (
+                          <span key={c.id} className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-600">{c.name}</span>
+                        )) : <span className="text-sm text-gray-500">—</span>}
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Tech Stack</h4>
+                      <div className="flex flex-wrap gap-1">
+                        {viewingProject.technologies.length > 0 ? viewingProject.technologies.map(t => (
+                          <span key={t.id} className="inline-flex items-center rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600">{t.name}</span>
+                        )) : <span className="text-sm text-gray-500">—</span>}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Fitur Utama</h4>
+                    {viewingProject.features && viewingProject.features.length > 0 && viewingProject.features[0] !== "" ? (
+                      <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
+                        {viewingProject.features.map((f, i) => <li key={i}>{f}</li>)}
+                      </ul>
+                    ) : (
+                      <p className="text-sm text-gray-500">Tidak ada fitur yang dicatat.</p>
+                    )}
+                  </div>
+
+                  {(viewingProject.live_url || viewingProject.github_url) && (
+                    <div className="flex gap-3 pt-2">
+                      {viewingProject.live_url && (
+                        <a href={viewingProject.live_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-600 hover:bg-brand-100">
+                          <ExternalLink size={16} /> Live Demo
+                        </a>
+                      )}
+                      {viewingProject.github_url && (
+                        <a href={viewingProject.github_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800">
+                          <GitBranch size={16} /> Source Code
+                        </a>
+                      )}
+                    </div>
+                  )}
+
+                  {viewingProject.gallery_images && viewingProject.gallery_images.length > 0 && (
+                    <div className="pt-4 border-t border-gray-100">
+                      <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Gallery / Screenshots</h4>
+                      <div className="grid grid-cols-2 gap-3">
+                        {viewingProject.gallery_images.map((img, i) => (
+                          <img key={i} src={img.image_url} alt={`Gallery ${i+1}`} className="w-full h-auto rounded-lg object-cover aspect-video bg-gray-100" />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

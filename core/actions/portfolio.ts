@@ -14,6 +14,33 @@ import type {
   PortfolioProject,
   PortfolioProjectWithRelations,
 } from "@/core/types/portfolio";
+import { v2 as cloudinary } from "cloudinary";
+
+cloudinary.config({
+  cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+async function uploadToCloudinary(file: File, folder: string): Promise<string | null> {
+  if (!file || file.size === 0 || file.name === "undefined") return null;
+  const bytes = await file.arrayBuffer();
+  const buffer = Buffer.from(bytes);
+  return new Promise((resolve, reject) => {
+    cloudinary.uploader.upload_stream(
+      {
+        folder,
+        format: "webp",
+        quality: "auto",
+        fetch_format: "auto",
+      },
+      (error, result) => {
+        if (error) reject(error);
+        else resolve(result?.secure_url || null);
+      }
+    ).end(buffer);
+  });
+}
 
 // ═══════════════════════════════════════════════════════
 // CATEGORIES
@@ -236,17 +263,12 @@ export async function deleteTechnology(id: string): Promise<TechnologyFormState>
 // PROJECTS
 // ═══════════════════════════════════════════════════════
 
-/** Ambil semua projects (dengan relasi category) */
 export async function getProjects(): Promise<PortfolioProjectWithRelations[]> {
   const supabase = await createClient();
 
-  // Ambil projects + category
   const { data: projects, error } = await supabase
     .from("portfolio_projects")
-    .select(`
-      *,
-      category:portfolio_categories(*)
-    `)
+    .select("*")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -254,9 +276,9 @@ export async function getProjects(): Promise<PortfolioProjectWithRelations[]> {
     return [];
   }
 
-  // Untuk setiap project, ambil technologies via junction table
-  const projectsWithTech = await Promise.all(
+  const projectsWithRelations = await Promise.all(
     (projects ?? []).map(async (project) => {
+      // Technologies
       const { data: techJunctions } = await supabase
         .from("portfolio_project_technologies")
         .select("technology_id")
@@ -272,7 +294,23 @@ export async function getProjects(): Promise<PortfolioProjectWithRelations[]> {
         technologies = techs ?? [];
       }
 
-      // Ambil gallery images
+      // Categories
+      const { data: catJunctions } = await supabase
+        .from("portfolio_project_categories")
+        .select("category_id")
+        .eq("project_id", project.id);
+
+      let categories: PortfolioCategory[] = [];
+      if (catJunctions && catJunctions.length > 0) {
+        const catIds = catJunctions.map((j) => j.category_id);
+        const { data: cats } = await supabase
+          .from("portfolio_categories")
+          .select("*")
+          .in("id", catIds);
+        categories = cats ?? [];
+      }
+
+      // Gallery images
       const { data: gallery } = await supabase
         .from("portfolio_gallery_images")
         .select("*")
@@ -282,12 +320,13 @@ export async function getProjects(): Promise<PortfolioProjectWithRelations[]> {
       return {
         ...project,
         technologies,
+        categories,
         gallery_images: gallery ?? [],
       } as PortfolioProjectWithRelations;
     }),
   );
 
-  return projectsWithTech;
+  return projectsWithRelations;
 }
 
 /** Ambil hanya featured projects */
@@ -302,30 +341,44 @@ export async function createProject(
   formData: FormData,
 ): Promise<ProjectFormState> {
   const project_name = (formData.get("project_name") as string)?.trim();
+  const custom_slug = (formData.get("slug") as string)?.trim() || null;
   const short_description = (formData.get("short_description") as string)?.trim() || null;
-  const thumbnail_url = (formData.get("thumbnail_url") as string)?.trim() || null;
-  const category_id = (formData.get("category_id") as string) || null;
+  
+  const thumbnail_file = formData.get("thumbnail_file") as File | null;
+  
   const project_duration = (formData.get("project_duration") as string)?.trim() || null;
   const live_url = (formData.get("live_url") as string)?.trim() || null;
   const github_url = (formData.get("github_url") as string)?.trim() || null;
   const status = (formData.get("status") as string) || "draft";
-  const is_featured = formData.get("is_featured") === "true";
+  const is_featured_val = formData.get("is_featured") as string;
+  const is_featured = is_featured_val === "true" || is_featured_val === "on";
   const seo_title = (formData.get("seo_title") as string)?.trim() || null;
   const seo_description = (formData.get("seo_description") as string)?.trim() || null;
+  
   const technology_ids = formData.getAll("technology_ids") as string[];
+  const category_ids = formData.getAll("category_ids") as string[];
+  const features = formData.getAll("features") as string[];
+  const gallery_files = formData.getAll("new_gallery_files") as File[];
 
   if (!project_name) {
     return { error: "Nama proyek wajib diisi." };
   }
 
-  // Generate slug
-  const slug = project_name
+  // Use custom slug or generate from project name
+  const slug = (custom_slug || project_name)
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
 
   const supabase = await createClient();
+
+  // Upload thumbnail if provided
+  let final_thumbnail_url = null;
+  if (thumbnail_file && thumbnail_file.size > 0) {
+    const uploaded = await uploadToCloudinary(thumbnail_file, "RinelPortfolio/PublicProjects/Thumbnails");
+    if (uploaded) final_thumbnail_url = uploaded;
+  }
 
   // Insert project
   const { data: project, error } = await supabase
@@ -334,8 +387,8 @@ export async function createProject(
       project_name,
       slug,
       short_description,
-      thumbnail_url,
-      category_id: category_id || null,
+      thumbnail_url: final_thumbnail_url,
+      features,
       project_duration,
       live_url,
       github_url,
@@ -360,10 +413,36 @@ export async function createProject(
       project_id: project.id,
       technology_id: tech_id,
     }));
+    await supabase.from("portfolio_project_technologies").insert(techRelations);
+  }
 
-    await supabase
-      .from("portfolio_project_technologies")
-      .insert(techRelations);
+  // Insert category relations
+  if (category_ids.length > 0 && project) {
+    const catRelations = category_ids.map((cat_id) => ({
+      project_id: project.id,
+      category_id: cat_id,
+    }));
+    await supabase.from("portfolio_project_categories").insert(catRelations);
+  }
+
+  // Upload and Insert Gallery Images
+  if (project) {
+    const uploadedGalleryUrls: string[] = [];
+    for (const file of gallery_files) {
+      if (file && file.size > 0) {
+        const url = await uploadToCloudinary(file, "RinelPortfolio/PublicProjects/Gallery");
+        if (url) uploadedGalleryUrls.push(url);
+      }
+    }
+
+    if (uploadedGalleryUrls.length > 0) {
+      const galleryRows = uploadedGalleryUrls.map((url, idx) => ({
+        project_id: project.id,
+        image_url: url,
+        sort_order: idx,
+      }));
+      await supabase.from("portfolio_gallery_images").insert(galleryRows);
+    }
   }
 
   revalidatePath("/admin/portfolio");
@@ -378,29 +457,46 @@ export async function updateProject(
 ): Promise<ProjectFormState> {
   const id = formData.get("id") as string;
   const project_name = (formData.get("project_name") as string)?.trim();
+  const custom_slug = (formData.get("slug") as string)?.trim() || null;
   const short_description = (formData.get("short_description") as string)?.trim() || null;
-  const thumbnail_url = (formData.get("thumbnail_url") as string)?.trim() || null;
-  const category_id = (formData.get("category_id") as string) || null;
+  
+  const thumbnail_file = formData.get("thumbnail_file") as File | null;
+  const existing_thumbnail_url = formData.get("existing_thumbnail_url") as string | null;
+  
   const project_duration = (formData.get("project_duration") as string)?.trim() || null;
   const live_url = (formData.get("live_url") as string)?.trim() || null;
   const github_url = (formData.get("github_url") as string)?.trim() || null;
   const status = (formData.get("status") as string) || "draft";
-  const is_featured = formData.get("is_featured") === "true";
+  const is_featured_val = formData.get("is_featured") as string;
+  const is_featured = is_featured_val === "true" || is_featured_val === "on";
   const seo_title = (formData.get("seo_title") as string)?.trim() || null;
   const seo_description = (formData.get("seo_description") as string)?.trim() || null;
+  
   const technology_ids = formData.getAll("technology_ids") as string[];
+  const category_ids = formData.getAll("category_ids") as string[];
+  const features = formData.getAll("features") as string[];
+  const existing_gallery_urls = formData.getAll("existing_gallery_urls") as string[];
+  const new_gallery_files = formData.getAll("new_gallery_files") as File[];
 
   if (!id || !project_name) {
     return { error: "Data tidak valid." };
   }
 
-  const slug = project_name
+  // Use custom slug or generate from project name
+  const slug = (custom_slug || project_name)
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
 
   const supabase = await createClient();
+
+  // Handle Thumbnail Upload if provided
+  let final_thumbnail_url = existing_thumbnail_url;
+  if (thumbnail_file && thumbnail_file.size > 0) {
+    const uploaded = await uploadToCloudinary(thumbnail_file, "RinelPortfolio/PublicProjects/Thumbnails");
+    if (uploaded) final_thumbnail_url = uploaded;
+  }
 
   // Update project
   const { error } = await supabase
@@ -409,8 +505,8 @@ export async function updateProject(
       project_name,
       slug,
       short_description,
-      thumbnail_url,
-      category_id: category_id || null,
+      thumbnail_url: final_thumbnail_url,
+      features,
       project_duration,
       live_url,
       github_url,
@@ -443,6 +539,47 @@ export async function updateProject(
     await supabase
       .from("portfolio_project_technologies")
       .insert(techRelations);
+  }
+
+  // Update category relations: hapus lalu insert ulang
+  await supabase
+    .from("portfolio_project_categories")
+    .delete()
+    .eq("project_id", id);
+    
+  if (category_ids.length > 0) {
+    const catRelations = category_ids.map((cat_id) => ({
+      project_id: id,
+      category_id: cat_id,
+    }));
+    await supabase.from("portfolio_project_categories").insert(catRelations);
+  }
+
+  // Update gallery images: hapus lalu insert ulang
+  await supabase
+    .from("portfolio_gallery_images")
+    .delete()
+    .eq("project_id", id);
+
+  const final_gallery_urls = [...existing_gallery_urls];
+
+  for (const file of new_gallery_files) {
+    if (file && file.size > 0) {
+      const url = await uploadToCloudinary(file, "RinelPortfolio/PublicProjects/Gallery");
+      if (url) final_gallery_urls.push(url);
+    }
+  }
+
+  const validGalleryUrls = final_gallery_urls.filter((url) => url.trim() !== "");
+  if (validGalleryUrls.length > 0) {
+    const galleryRows = validGalleryUrls.map((url, idx) => ({
+      project_id: id,
+      image_url: url.trim(),
+      sort_order: idx,
+    }));
+    await supabase
+      .from("portfolio_gallery_images")
+      .insert(galleryRows);
   }
 
   revalidatePath("/admin/portfolio");

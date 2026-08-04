@@ -29,6 +29,8 @@ import {
   Cpu,
   Star,
   List,
+  Tag,
+  FileEdit,
 } from "lucide-react";
 
 type SidebarProps = {
@@ -81,8 +83,27 @@ const menuGroups: MenuGroup[] = [
           { label: "Featured Projects", href: "/admin/portfolio/featured" },
         ],
       },
-      { label: "Blog", href: "/admin/blog", icon: <PenLine size={20} /> },
-      { label: "Clients", href: "/admin/clients", icon: <Users size={20} /> },
+      {
+        label: "Blog",
+        href: "/admin/blog",
+        icon: <PenLine size={20} />,
+        subItems: [
+          { label: "All Posts", href: "/admin/blog" },
+          { label: "Categories", href: "/admin/blog/categories" },
+          { label: "Tags", href: "/admin/blog/tags" },
+          { label: "Drafts", href: "/admin/blog/drafts" },
+        ],
+      },
+      {
+        label: "Clients",
+        href: "/admin/clients",
+        icon: <Users size={20} />,
+        subItems: [
+          { label: "Client List", href: "/admin/clients" },
+          { label: "Testimonials", href: "/admin/clients/testimonials" },
+          { label: "Industries", href: "/admin/clients/industries" },
+        ],
+      },
       {
         label: "Services",
         href: "/admin/services",
@@ -159,6 +180,9 @@ const subMenuIcons: Record<string, React.ReactNode> = {
   "Categories": <Layers size={16} />,
   "Technologies": <Cpu size={16} />,
   "Featured Projects": <Star size={16} />,
+  "All Posts": <List size={16} />,
+  "Tags": <Tag size={16} />,
+  "Drafts": <FileEdit size={16} />,
 };
 
 export function AdminSidebar({ isOpen, onClose }: SidebarProps) {

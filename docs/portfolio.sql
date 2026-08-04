@@ -70,6 +70,13 @@ CREATE TABLE IF NOT EXISTS portfolio_gallery_images (
 
 CREATE INDEX IF NOT EXISTS idx_portfolio_gallery_project ON portfolio_gallery_images(project_id);
 
+
+-- Hapus kolom client_id dan client_name dari tabel portfolio_projects
+ALTER TABLE portfolio_projects 
+DROP COLUMN IF EXISTS client_id,
+DROP COLUMN IF EXISTS client_name;
+
+
 -- ═══════════════════════════════════════════════════════
 -- Sample Data
 -- ═══════════════════════════════════════════════════════
