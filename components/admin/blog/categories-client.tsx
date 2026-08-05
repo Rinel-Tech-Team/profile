@@ -26,8 +26,8 @@ export function BlogCategoriesClient({ initialCategories }: Props) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<BlogCategory | null>(null);
 
-  const [createState, createAction, createPending] = useActionState<BlogCategoryFormState, FormData>(createBlogCategory, null);
-  const [updateState, updateAction, updatePending] = useActionState<BlogCategoryFormState, FormData>(updateBlogCategory, null);
+  const [createState, createAction, createPending] = useActionState<BlogCategoryFormState, FormData>(createBlogCategory, {});
+  const [updateState, updateAction, updatePending] = useActionState<BlogCategoryFormState, FormData>(updateBlogCategory, {});
 
   useEffect(() => {
     if (createState?.success) {
