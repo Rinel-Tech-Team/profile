@@ -54,8 +54,8 @@ export function BlogPostsClient({ initialPosts, categories, tags, title }: Props
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [editingPost, setEditingPost] = useState<BlogPostWithRelations | null>(null);
 
-  const [createState, createAction, createPending] = useActionState<BlogPostFormState, FormData>(createBlogPost, null);
-  const [updateState, updateAction, updatePending] = useActionState<BlogPostFormState, FormData>(updateBlogPost, null);
+  const [createState, createAction, createPending] = useActionState<BlogPostFormState, FormData>(createBlogPost, {});
+  const [updateState, updateAction, updatePending] = useActionState<BlogPostFormState, FormData>(updateBlogPost, {});
 
   useEffect(() => {
     if (createState?.success) {
@@ -389,7 +389,7 @@ export function BlogPostsClient({ initialPosts, categories, tags, title }: Props
               <h2 className="text-xl font-bold text-gray-900 line-clamp-1 pr-8">{viewingPost.title}</h2>
               <button onClick={() => setViewingPost(null)} className="rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 flex-shrink-0"><X size={20} /></button>
             </div>
-            
+
             <div className="p-6">
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Left Content Column */}
@@ -397,7 +397,7 @@ export function BlogPostsClient({ initialPosts, categories, tags, title }: Props
                   {viewingPost.featured_image_url && (
                     <img src={viewingPost.featured_image_url} alt={viewingPost.title} className="w-full aspect-[2/1] object-cover rounded-xl shadow-sm border border-gray-100" />
                   )}
-                  
+
                   <div className="card border border-gray-200 bg-white p-5 sm:p-7 rounded-xl shadow-sm">
                     <div className="flex items-center gap-2 mb-6">
                       <div className="h-8 w-1.5 bg-brand-500 rounded-full"></div>
@@ -406,11 +406,11 @@ export function BlogPostsClient({ initialPosts, categories, tags, title }: Props
                     <div className="prose prose-sm sm:prose max-w-none text-gray-900 font-outfit" dangerouslySetInnerHTML={{ __html: viewingPost.content || "<p class='text-gray-400 italic'>Tidak ada konten</p>" }} />
                   </div>
                 </div>
-                
+
                 {/* Right Sidebar Column */}
                 <div className="space-y-5">
                   <div className="card border border-gray-200 bg-gray-50/80 p-5 rounded-xl shadow-sm">
-                    <h3 className="font-bold text-gray-900 mb-4 text-xs uppercase tracking-wider flex items-center gap-2"><CalendarDays size={16} className="text-gray-400"/> Informasi Publikasi</h3>
+                    <h3 className="font-bold text-gray-900 mb-4 text-xs uppercase tracking-wider flex items-center gap-2"><CalendarDays size={16} className="text-gray-400" /> Informasi Publikasi</h3>
                     <div className="space-y-4 text-sm">
                       <div>
                         <p className="text-gray-500 text-xs mb-1">Status</p>
