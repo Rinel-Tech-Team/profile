@@ -108,6 +108,12 @@ const menuGroups: MenuGroup[] = [
         label: "Services",
         href: "/admin/services",
         icon: <Wrench size={20} />,
+        subItems: [
+          { label: "All Services", href: "/admin/services" },
+          { label: "Categories", href: "/admin/services/categories" },
+          { label: "FAQs", href: "/admin/services/faqs" },
+          { label: "Pricing / Packages", href: "/admin/services/packages" },
+        ],
       },
     ],
   },
@@ -183,6 +189,9 @@ const subMenuIcons: Record<string, React.ReactNode> = {
   "All Posts": <List size={16} />,
   "Tags": <Tag size={16} />,
   "Drafts": <FileEdit size={16} />,
+  "All Services": <List size={16} />,
+  "FAQs": <MessageSquare size={16} />,
+  "Pricing / Packages": <Tag size={16} />,
 };
 
 export function AdminSidebar({ isOpen, onClose }: SidebarProps) {

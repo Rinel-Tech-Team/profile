@@ -359,6 +359,7 @@ export async function createProject(
   const category_ids = formData.getAll("category_ids") as string[];
   const features = formData.getAll("features") as string[];
   const gallery_files = formData.getAll("new_gallery_files") as File[];
+  const client_id = (formData.get("client_id") as string) || null;
 
   if (!project_name) {
     return { error: "Nama proyek wajib diisi." };
@@ -396,6 +397,7 @@ export async function createProject(
       is_featured,
       seo_title,
       seo_description,
+      client_id,
     })
     .select("id")
     .single();
@@ -477,6 +479,7 @@ export async function updateProject(
   const features = formData.getAll("features") as string[];
   const existing_gallery_urls = formData.getAll("existing_gallery_urls") as string[];
   const new_gallery_files = formData.getAll("new_gallery_files") as File[];
+  const client_id = (formData.get("client_id") as string) || null;
 
   if (!id || !project_name) {
     return { error: "Data tidak valid." };
@@ -514,6 +517,7 @@ export async function updateProject(
       is_featured,
       seo_title,
       seo_description,
+      client_id,
       updated_at: new Date().toISOString(),
     })
     .eq("id", id);

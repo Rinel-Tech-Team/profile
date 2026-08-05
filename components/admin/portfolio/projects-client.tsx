@@ -19,6 +19,7 @@ import type {
   ProjectStatus,
   ProjectFormState,
 } from "@/core/types/portfolio";
+import type { ClientWithRelations } from "@/core/types/clients";
 import {
   Plus,
   Search,
@@ -48,6 +49,7 @@ type Props = {
   initialProjects: PortfolioProjectWithRelations[];
   categories: PortfolioCategory[];
   technologies?: PortfolioTechnology[];
+  clients?: ClientWithRelations[];
 };
 
 const STATUS_LABELS: Record<ProjectStatus, { label: string; color: string }> = {
@@ -60,6 +62,7 @@ export function ProjectsClient({
   initialProjects,
   categories,
   technologies = [],
+  clients = [],
 }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -723,6 +726,29 @@ export function ProjectsClient({
                   </div>
                 </div>
 
+                {/* Client (Optional) */}
+                <div>
+                  <label
+                    htmlFor="client_id"
+                    className="mb-1.5 block text-sm font-medium text-gray-700"
+                  >
+                    Klien (Opsional)
+                  </label>
+                  <select
+                    id="client_id"
+                    name="client_id"
+                    defaultValue={editingProject?.client_id ?? ""}
+                    className="h-10 w-full rounded-lg border border-gray-200 bg-gray-50/80 px-3 text-sm text-gray-700 outline-none transition-all focus:border-brand-300 focus:bg-white focus:ring-2 focus:ring-brand-100"
+                  >
+                    <option value="">Pilih Klien</option>
+                    {clients.map((client) => (
+                      <option key={client.id} value={client.id}>
+                        {client.company_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 {/* Short Description */}
                 <div>
                   <label
@@ -1124,6 +1150,14 @@ export function ProjectsClient({
                   </div>
                   
                   <div className="grid grid-cols-2 gap-4">
+                    {viewingProject.client_id && (
+                      <div className="col-span-2">
+                        <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Klien</h4>
+                        <span className="inline-flex items-center rounded-md bg-blue-50 px-2.5 py-1 text-sm font-medium text-blue-700 border border-blue-100">
+                          {clients.find(c => c.id === viewingProject.client_id)?.company_name || "Unknown Client"}
+                        </span>
+                      </div>
+                    )}
                     <div>
                       <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Kategori</h4>
                       <div className="flex flex-wrap gap-1">

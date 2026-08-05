@@ -49,6 +49,7 @@ export type PortfolioProject = {
   seo_title: string | null;
   seo_description: string | null;
   view_count: number;
+  client_id: string | null;
   created_at: string;
   updated_at: string;
 };

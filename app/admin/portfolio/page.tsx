@@ -9,15 +9,17 @@ import {
   getTechnologies,
 } from "@/core/actions/portfolio";
 import { ProjectsClient } from "@/components/admin/portfolio/projects-client";
+import { getClients } from "@/core/actions/clients";
 
 export default async function PortfolioAllProjectsPage() {
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const [projects, categories, technologies] = await Promise.all([
+  const [projects, categories, technologies, clients] = await Promise.all([
     getProjects(),
     getCategories(),
     getTechnologies(),
+    getClients(),
   ]);
 
   return (
@@ -25,6 +27,7 @@ export default async function PortfolioAllProjectsPage() {
       initialProjects={projects}
       categories={categories}
       technologies={technologies}
+      clients={clients}
     />
   );
 }

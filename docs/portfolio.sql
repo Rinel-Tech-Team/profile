@@ -77,6 +77,27 @@ DROP COLUMN IF EXISTS client_id,
 DROP COLUMN IF EXISTS client_name;
 
 
+-- 1. Hapus kolom category_id yang lama (karena kita akan pakai tabel relasi)
+ALTER TABLE portfolio_projects 
+DROP COLUMN IF EXISTS category_id;
+
+-- 2. Tambahkan kolom features (tipe data JSONB Array)
+ALTER TABLE portfolio_projects
+ADD COLUMN IF NOT EXISTS features JSONB DEFAULT '[]'::jsonb;
+
+-- 3. Buat tabel relasi Many-to-Many untuk Categories
+CREATE TABLE IF NOT EXISTS portfolio_project_categories (
+  project_id UUID REFERENCES portfolio_projects(id) ON DELETE CASCADE,
+  category_id UUID REFERENCES portfolio_categories(id) ON DELETE CASCADE,
+  PRIMARY KEY (project_id, category_id)
+);
+
+ALTER TABLE portfolio_projects
+ADD COLUMN client_id UUID REFERENCES clients(id) ON DELETE SET NULL;
+
+
+
+
 -- ═══════════════════════════════════════════════════════
 -- Sample Data
 -- ═══════════════════════════════════════════════════════
