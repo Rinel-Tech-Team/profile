@@ -26,8 +26,8 @@ export function BlogTagsClient({ initialTags }: Props) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTag, setEditingTag] = useState<BlogTag | null>(null);
 
-  const [createState, createAction, createPending] = useActionState<BlogTagFormState, FormData>(createBlogTag, null);
-  const [updateState, updateAction, updatePending] = useActionState<BlogTagFormState, FormData>(updateBlogTag, null);
+  const [createState, createAction, createPending] = useActionState<BlogTagFormState, FormData>(createBlogTag, {});
+  const [updateState, updateAction, updatePending] = useActionState<BlogTagFormState, FormData>(updateBlogTag, {});
 
   useEffect(() => {
     if (createState?.success) {
