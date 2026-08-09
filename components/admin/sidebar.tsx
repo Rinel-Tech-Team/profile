@@ -71,7 +71,18 @@ const menuGroups: MenuGroup[] = [
   {
     title: "WEBSITE",
     items: [
-      { label: "Home", href: "/admin/home", icon: <Home size={20} /> },
+      {
+        label: "Home",
+        href: "/admin/home",
+        icon: <Home size={20} />,
+        subItems: [
+          { label: "Overview", href: "/admin/home" },
+          { label: "Hero Section", href: "/admin/home/hero" },
+          { label: "About Section", href: "/admin/home/about" },
+          { label: "Contact CTA", href: "/admin/home/contact" },
+          { label: "Preview", href: "/admin/home/preview" },
+        ],
+      },
       {
         label: "Portfolio",
         href: "/admin/portfolio",
@@ -192,6 +203,13 @@ const subMenuIcons: Record<string, React.ReactNode> = {
   "All Services": <List size={16} />,
   "FAQs": <MessageSquare size={16} />,
   "Pricing / Packages": <Tag size={16} />,
+  "Overview": <LayoutDashboard size={16} />,
+  "Hero Section": <Star size={16} />,
+  "About Section": <Users size={16} />,
+  "Featured Services": <Wrench size={16} />,
+  "Featured Portfolio": <FolderOpen size={16} />,
+  "Contact CTA": <Inbox size={16} />,
+  "Preview": <LayoutDashboard size={16} />,
 };
 
 export function AdminSidebar({ isOpen, onClose }: SidebarProps) {
@@ -234,25 +252,26 @@ export function AdminSidebar({ isOpen, onClose }: SidebarProps) {
       {/* Sidebar */}
       <aside
         id="admin-sidebar"
-        className={`fixed left-0 top-0 z-50 flex h-screen w-[280px] flex-col border-r border-gray-200 bg-white transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed left-0 top-0 z-50 flex h-screen w-[280px] flex-col border-r border-gray-200 bg-white transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         {/* Sidebar Header */}
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-5">
           <Link
             href="/admin/dashboard"
-            className="flex items-center gap-3"
+            className="flex items-center gap-2.5"
           >
             <img
               src="/images/logo.jpg"
               alt="Rinel Tech Logo"
-              className="h-9 w-9 rounded-lg object-cover"
+              className="h-9 w-9 rounded-lg object-cover border border-gray-200"
             />
             <div>
-              <h2 className="text-base font-bold tracking-wide text-gray-900">
-                RINEL TECH
-              </h2>
+              <div className="flex items-center tracking-tight font-black text-sm font-sans">
+                <span className="text-[#1D4ED8] font-black">RINEL TECH</span>
+                <span className="text-[#84CC16] font-black ml-1">NUSANTARA</span>
+              </div>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-600">Admin Dashboard</p>
             </div>
           </Link>
           <button
@@ -291,45 +310,40 @@ export function AdminSidebar({ isOpen, onClose }: SidebarProps) {
                         {hasSubItems ? (
                           <button
                             onClick={() => toggleMenu(item.label)}
-                            className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
-                              isActive
-                                ? "bg-brand-50 text-brand-600"
-                                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                            }`}
+                            className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 ${isActive
+                              ? "bg-brand-50 text-brand-600"
+                              : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                              }`}
                           >
                             <span
-                              className={`flex-shrink-0 transition-colors duration-200 ${
-                                isActive
-                                  ? "text-brand-500"
-                                  : "text-gray-400 group-hover:text-gray-600"
-                              }`}
+                              className={`flex-shrink-0 transition-colors duration-200 ${isActive
+                                ? "text-brand-500"
+                                : "text-gray-400 group-hover:text-gray-600"
+                                }`}
                             >
                               {item.icon}
                             </span>
                             <span className="flex-1 text-left">{item.label}</span>
                             <ChevronDown
                               size={16}
-                              className={`text-gray-400 transition-transform duration-200 ${
-                                isExpanded ? "rotate-180" : ""
-                              }`}
+                              className={`text-gray-400 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""
+                                }`}
                             />
                           </button>
                         ) : (
                           <Link
                             href={item.href}
                             onClick={onClose}
-                            className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
-                              isActive
-                                ? "bg-brand-50 text-brand-600 shadow-sm"
-                                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                            }`}
+                            className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 ${isActive
+                              ? "bg-brand-50 text-brand-600 shadow-sm"
+                              : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                              }`}
                           >
                             <span
-                              className={`flex-shrink-0 transition-colors duration-200 ${
-                                isActive
-                                  ? "text-brand-500"
-                                  : "text-gray-400 group-hover:text-gray-600"
-                              }`}
+                              className={`flex-shrink-0 transition-colors duration-200 ${isActive
+                                ? "text-brand-500"
+                                : "text-gray-400 group-hover:text-gray-600"
+                                }`}
                             >
                               {item.icon}
                             </span>
@@ -343,11 +357,10 @@ export function AdminSidebar({ isOpen, onClose }: SidebarProps) {
                         {/* Sub-menu Items */}
                         {hasSubItems && (
                           <div
-                            className={`overflow-hidden transition-all duration-200 ease-in-out ${
-                              isExpanded
-                                ? "mt-1 max-h-[500px] opacity-100"
-                                : "max-h-0 opacity-0"
-                            }`}
+                            className={`overflow-hidden transition-all duration-200 ease-in-out ${isExpanded
+                              ? "mt-1 max-h-[500px] opacity-100"
+                              : "max-h-0 opacity-0"
+                              }`}
                           >
                             <ul className="ml-4 space-y-0.5 border-l-2 border-gray-100 pl-3">
                               {item.subItems!.map((subItem) => {
@@ -357,18 +370,16 @@ export function AdminSidebar({ isOpen, onClose }: SidebarProps) {
                                     <Link
                                       href={subItem.href}
                                       onClick={onClose}
-                                      className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-all duration-200 ${
-                                        isSubActive
-                                          ? "bg-brand-50 text-brand-600"
-                                          : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
-                                      }`}
+                                      className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-all duration-200 ${isSubActive
+                                        ? "bg-brand-50 text-brand-600"
+                                        : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
+                                        }`}
                                     >
                                       <span
-                                        className={`flex-shrink-0 transition-colors duration-200 ${
-                                          isSubActive
-                                            ? "text-brand-500"
-                                            : "text-gray-400 group-hover:text-gray-500"
-                                        }`}
+                                        className={`flex-shrink-0 transition-colors duration-200 ${isSubActive
+                                          ? "text-brand-500"
+                                          : "text-gray-400 group-hover:text-gray-500"
+                                          }`}
                                       >
                                         {subMenuIcons[subItem.label] ?? (
                                           <span className="inline-block h-1.5 w-1.5 rounded-full bg-current" />

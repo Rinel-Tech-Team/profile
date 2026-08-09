@@ -27,6 +27,9 @@ export interface ClientTestimonial {
   content: string;
   rating: number;
   is_public: boolean;
+  author_name?: string | null;
+  author_position?: string | null;
+  avatar_url?: string | null;
   created_at: string;
   updated_at: string;
 }

@@ -260,12 +260,26 @@ export async function getServicePackages(): Promise<ServicePackageWithRelations[
   return error ? [] : (data ?? []);
 }
 
+export async function getPublicServicePackages(): Promise<ServicePackageWithRelations[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("service_packages")
+    .select(`
+      *,
+      service:services(*)
+    `)
+    .neq("is_public", false)
+    .order("sort_order", { ascending: true });
+  return error ? [] : (data ?? []);
+}
+
 export async function createServicePackageAction(_prevState: ActionState, formData: FormData): Promise<ActionState> {
   const service_id = formData.get("service_id") as string;
   const name = (formData.get("name") as string)?.trim();
   const price = parseFloat(formData.get("price") as string) || 0;
   const description = (formData.get("description") as string)?.trim() || null;
   const is_popular = formData.get("is_popular") === "true";
+  const is_public = formData.get("is_public") !== "false";
   const sort_order = parseInt(formData.get("sort_order") as string) || 0;
   const features = formData.getAll("features") as string[];
 
@@ -278,6 +292,7 @@ export async function createServicePackageAction(_prevState: ActionState, formDa
     price,
     description,
     is_popular,
+    is_public,
     sort_order,
     features,
   });
@@ -285,6 +300,8 @@ export async function createServicePackageAction(_prevState: ActionState, formDa
   if (error) return { error: "Gagal menambahkan paket." };
 
   revalidatePath("/admin/services/packages");
+  revalidatePath("/admin/home/preview");
+  revalidatePath("/");
   return { success: true, message: "Paket berhasil ditambahkan." };
 }
 
@@ -295,6 +312,7 @@ export async function updateServicePackageAction(_prevState: ActionState, formDa
   const price = parseFloat(formData.get("price") as string) || 0;
   const description = (formData.get("description") as string)?.trim() || null;
   const is_popular = formData.get("is_popular") === "true";
+  const is_public = formData.get("is_public") !== "false";
   const sort_order = parseInt(formData.get("sort_order") as string) || 0;
   const features = formData.getAll("features") as string[];
 
@@ -309,6 +327,7 @@ export async function updateServicePackageAction(_prevState: ActionState, formDa
       price,
       description,
       is_popular,
+      is_public,
       sort_order,
       features,
       updated_at: new Date().toISOString(),
@@ -318,6 +337,8 @@ export async function updateServicePackageAction(_prevState: ActionState, formDa
   if (error) return { error: "Gagal memperbarui paket." };
 
   revalidatePath("/admin/services/packages");
+  revalidatePath("/admin/home/preview");
+  revalidatePath("/");
   return { success: true, message: "Paket berhasil diperbarui." };
 }
 

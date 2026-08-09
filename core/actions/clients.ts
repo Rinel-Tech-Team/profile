@@ -252,6 +252,19 @@ export async function getClientTestimonials(): Promise<ClientTestimonialWithRela
   return error ? [] : (data ?? []);
 }
 
+export async function getPublicClientTestimonials(): Promise<ClientTestimonialWithRelations[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("client_testimonials")
+    .select(`
+      *,
+      client:clients(*)
+    `)
+    .eq("is_public", true)
+    .order("created_at", { ascending: false });
+  return error ? [] : (data ?? []);
+}
+
 export async function createClientTestimonial(
   _prevState: ClientTestimonialFormState,
   formData: FormData,
@@ -260,6 +273,16 @@ export async function createClientTestimonial(
   const content = (formData.get("content") as string)?.trim();
   const rating = parseInt(formData.get("rating") as string) || 5;
   const is_public = formData.get("is_public") === "true";
+  const author_name = (formData.get("author_name") as string)?.trim() || null;
+  const author_position = (formData.get("author_position") as string)?.trim() || null;
+  
+  const avatar_file = formData.get("avatar") as File | null;
+  let avatar_url = (formData.get("avatar_url") as string)?.trim() || null;
+
+  if (avatar_file && avatar_file.size > 0) {
+    const uploaded = await uploadToCloudinary(avatar_file, "RinelPortfolio/Testimonials");
+    if (uploaded) avatar_url = uploaded;
+  }
 
   if (!client_id || !content) return { error: "Klien dan konten wajib diisi." };
 
@@ -269,11 +292,16 @@ export async function createClientTestimonial(
     content,
     rating,
     is_public,
+    author_name,
+    author_position,
+    avatar_url,
   });
 
   if (error) return { error: "Gagal menambahkan testimoni." };
 
   revalidatePath("/admin/clients/testimonials");
+  revalidatePath("/admin/home/preview");
+  revalidatePath("/");
   return { success: true, message: "Testimoni berhasil ditambahkan." };
 }
 
@@ -286,6 +314,17 @@ export async function updateClientTestimonial(
   const content = (formData.get("content") as string)?.trim();
   const rating = parseInt(formData.get("rating") as string) || 5;
   const is_public = formData.get("is_public") === "true";
+  const author_name = (formData.get("author_name") as string)?.trim() || null;
+  const author_position = (formData.get("author_position") as string)?.trim() || null;
+  const existing_avatar = formData.get("existing_avatar") as string | null;
+
+  const avatar_file = formData.get("avatar") as File | null;
+  let avatar_url = existing_avatar || (formData.get("avatar_url") as string)?.trim() || null;
+
+  if (avatar_file && avatar_file.size > 0) {
+    const uploaded = await uploadToCloudinary(avatar_file, "RinelPortfolio/Testimonials");
+    if (uploaded) avatar_url = uploaded;
+  }
 
   if (!id || !client_id || !content) return { error: "Data tidak valid." };
 
@@ -297,6 +336,9 @@ export async function updateClientTestimonial(
       content,
       rating,
       is_public,
+      author_name,
+      author_position,
+      avatar_url,
       updated_at: new Date().toISOString(),
     })
     .eq("id", id);
@@ -304,6 +346,8 @@ export async function updateClientTestimonial(
   if (error) return { error: "Gagal memperbarui testimoni." };
 
   revalidatePath("/admin/clients/testimonials");
+  revalidatePath("/admin/home/preview");
+  revalidatePath("/");
   return { success: true, message: "Testimoni berhasil diperbarui." };
 }
 

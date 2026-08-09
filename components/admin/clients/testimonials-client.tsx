@@ -220,6 +220,47 @@ export default function TestimonialsClient({ initialTestimonials, clients }: Tes
                 </select>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-900 mb-1">Nama Pemberi Testimoni</label>
+                  <input
+                    type="text"
+                    name="author_name"
+                    defaultValue={editingTestimonial?.author_name || ""}
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                    placeholder="Contoh: Budi Santoso"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-900 mb-1">Jabatan / Posisi</label>
+                  <input
+                    type="text"
+                    name="author_position"
+                    defaultValue={editingTestimonial?.author_position || ""}
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                    placeholder="Contoh: CEO, Nusantara Jaya"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-900 mb-1">Avatar / Foto Profil (URL atau Upload)</label>
+                <input type="hidden" name="existing_avatar" value={editingTestimonial?.avatar_url || ""} />
+                <input
+                  type="text"
+                  name="avatar_url"
+                  defaultValue={editingTestimonial?.avatar_url || ""}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 mb-2"
+                  placeholder="https://images.unsplash.com/..."
+                />
+                <input
+                  type="file"
+                  name="avatar"
+                  accept="image/*"
+                  className="block w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200"
+                />
+              </div>
+
               <div>
                 <label className="block text-sm font-medium text-gray-900 mb-1">Komentar / Ulasan <span className="text-red-500">*</span></label>
                 <textarea

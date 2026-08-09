@@ -171,7 +171,15 @@ export default function PackagesClient({ initialPackages, services }: Props) {
                     Rp {pkg.price.toLocaleString('id-ID')}
                   </td>
                   <td className="px-5 py-4">
-                    <span className="text-gray-500 text-xs">Order: {pkg.sort_order}</span>
+                    {pkg.is_public !== false ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 border border-green-200">
+                        Public
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 border border-gray-200">
+                        Draft/Hidden
+                      </span>
+                    )}
                   </td>
                   <td className="px-5 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
@@ -302,7 +310,7 @@ export default function PackagesClient({ initialPackages, services }: Props) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 border-t border-gray-100 pt-4">
+              <div className="grid grid-cols-3 gap-4 border-t border-gray-100 pt-4">
                 <div className="flex items-center gap-2">
                   <input
                     type="checkbox"
@@ -313,6 +321,17 @@ export default function PackagesClient({ initialPackages, services }: Props) {
                     className="rounded border-gray-300 text-brand-500 focus:ring-brand-500"
                   />
                   <label htmlFor="is_popular" className="text-sm font-medium text-gray-900">Tandai Popular</label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="is_public"
+                    name="is_public"
+                    value="true"
+                    defaultChecked={editingPackage ? editingPackage.is_public !== false : true}
+                    className="rounded border-gray-300 text-brand-500 focus:ring-brand-500"
+                  />
+                  <label htmlFor="is_public" className="text-sm font-medium text-gray-900">Status Public</label>
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-gray-500 mb-1">Urutan (Sort Order)</label>
