@@ -32,11 +32,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import Swal from "sweetalert2";
+import { sendContactMessageAction } from "@/core/actions/contact";
 
 function LinkedinIcon({ className }: { className?: string }) {
   return (
     <svg className={className} width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.25V10.9H6.46M7.86 6.75a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"/>
+      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.25V10.9H6.46M7.86 6.75a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z" />
     </svg>
   );
 }
@@ -44,9 +46,9 @@ function LinkedinIcon({ className }: { className?: string }) {
 function InstagramIcon({ className }: { className?: string }) {
   return (
     <svg className={className} width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
     </svg>
   );
 }
@@ -189,16 +191,38 @@ export function HomeLandingView({
 }: HomeLandingViewProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [contactSubmitted, setContactSubmitted] = useState(false);
+  const [isSubmittingContact, setIsSubmittingContact] = useState(false);
+  const [contactFormData, setContactFormData] = useState({
+    name: "",
+    email: "",
+    message: "",
+  });
 
   // Active datasets
   const displayPackages = packages.length > 0 ? packages.filter(p => p.is_public !== false).slice(0, 3) : MOCK_PACKAGES;
   const displayTestimonials = testimonials.length > 0 ? testimonials.filter(t => t.is_public).slice(0, 3) : MOCK_TESTIMONIALS;
-  const displayProjects = projects.length > 0 ? projects.filter(p => p.is_featured).slice(0, settings.portfolio.max_items || 3) : MOCK_PROJECTS;
+  const displayProjects = projects.filter(p => p.is_featured).slice(0, settings.portfolio.max_items || 3);
 
-  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setIsSubmittingContact(true);
+
+    const res = await sendContactMessageAction(contactFormData);
+    setIsSubmittingContact(false);
+
+    if (res?.error) {
+      Swal.fire({
+        icon: "warning",
+        title: "Periksa Alamat Email",
+        text: res.error,
+        confirmButtonColor: "#2563eb",
+      });
+      return;
+    }
+
     setContactSubmitted(true);
-    toast.success("Pesan Anda berhasil terkirim! Tim Rinel Tech akan segera menghubungi Anda.");
+    setContactFormData({ name: "", email: "", message: "" });
+    toast.success("Your message has been successfully sent! The Rinel Tech team will contact you shortly.");
   };
 
   // Format phone number for WhatsApp link
@@ -210,7 +234,7 @@ export function HomeLandingView({
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
-      
+
       {/* Dynamic Background Glow Elements */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-600/15 blur-[130px] animate-pulse" />
@@ -221,7 +245,7 @@ export function HomeLandingView({
       {/* ─── HEADER / NAVBAR ─── */}
       <header className="sticky top-0 z-50 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/80 transition-all duration-300">
         <div className="max-w-7xl mx-auto px-6 lg:px-12 h-20 flex items-center justify-between">
-          
+
           {/* Logo & Brand Name */}
           <Link href="/" className="flex items-center gap-3.5 group">
             <div className="relative overflow-hidden rounded-xl p-0.5 bg-gradient-to-tr from-blue-600 to-emerald-400 shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform duration-300">
@@ -239,35 +263,35 @@ export function HomeLandingView({
 
           {/* Desktop Nav Links */}
           <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-300">
-            <a href="#hero" className="hover:text-blue-400 transition-colors py-1">
+            <Link href="/" className="hover:text-blue-400 transition-colors py-1">
               Home
-            </a>
-            <a href="#about" className="hover:text-blue-400 transition-colors py-1">
-              About
-            </a>
-            <a href="#portfolio" className="hover:text-blue-400 transition-colors py-1">
+            </Link>
+            <Link href="/blogs" className="hover:text-blue-400 transition-colors py-1">
+              Blogs
+            </Link>
+            <Link href="/portfolio" className="hover:text-blue-400 transition-colors py-1">
               Portfolio
-            </a>
-            <a href="#testimonials" className="hover:text-blue-400 transition-colors py-1">
+            </Link>
+            <Link href="/clients" className="hover:text-blue-400 transition-colors py-1">
               Clients
-            </a>
-            <a href="#services" className="hover:text-blue-400 transition-colors py-1">
+            </Link>
+            <Link href="/services" className="hover:text-blue-400 transition-colors py-1">
               Services
-            </a>
-            <a href="#contact" className="hover:text-blue-400 transition-colors py-1">
+            </Link>
+            <Link href="/contact" className="hover:text-blue-400 transition-colors py-1">
               Contact
-            </a>
+            </Link>
           </nav>
 
           {/* Right Action Button */}
           <div className="hidden md:flex items-center gap-4">
-            <a
-              href="#contact"
+            <Link
+              href="/contact"
               className="relative inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] transition-all duration-300"
             >
               <span>Konsultasi Proyek</span>
               <ArrowRight size={16} />
-            </a>
+            </Link>
           </div>
 
           {/* Mobile Menu Toggle */}
@@ -283,33 +307,33 @@ export function HomeLandingView({
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden border-b border-slate-800 bg-slate-900/95 backdrop-blur-2xl px-6 py-5 space-y-4 animate-in slide-in-from-top-4 duration-300">
-            <a href="#hero" onClick={() => setMobileMenuOpen(false)} className="block font-semibold text-white hover:text-blue-400">
+            <Link href="/" onClick={() => setMobileMenuOpen(false)} className="block font-semibold text-white hover:text-blue-400">
               Home
-            </a>
-            <a href="#about" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
-              About
-            </a>
-            <a href="#services" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
-              Services
-            </a>
-            <a href="#portfolio" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
+            </Link>
+            <Link href="/blogs" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
+              Blogs
+            </Link>
+            <Link href="/portfolio" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
               Portfolio
-            </a>
-            <a href="#testimonials" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
+            </Link>
+            <Link href="/clients" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
               Clients
-            </a>
-            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
+            </Link>
+            <Link href="/services" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
+              Services
+            </Link>
+            <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
               Contact
-            </a>
+            </Link>
             <div className="pt-2">
-              <a
-                href="#contact"
+              <Link
+                href="/contact"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 text-white font-bold text-sm shadow-md"
               >
                 <span>Konsultasi Proyek</span>
                 <ArrowRight size={16} />
-              </a>
+              </Link>
             </div>
           </div>
         )}
@@ -319,14 +343,14 @@ export function HomeLandingView({
       {settings.hero?.status === "visible" && (
         <section id="hero" className="relative z-10 px-6 lg:px-12 py-20 lg:py-32 max-w-7xl mx-auto overflow-hidden">
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
-            
+
             {/* Left Hero Text */}
             <div className="flex-1 space-y-8 text-center lg:text-left">
-              
+
               {/* Badge */}
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold tracking-wide uppercase">
                 <Sparkles size={14} className="animate-spin text-blue-400" style={{ animationDuration: "6s" }} />
-                <span>PT. RINEL TECH NUSANTARA • DIGITAL INNOVATION</span>
+                <span>RINEL TECH NUSANTARA • DIGITAL INNOVATION</span>
               </div>
 
               {/* Headline */}
@@ -346,7 +370,7 @@ export function HomeLandingView({
                   href="#portfolio"
                   className="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-xl transition-all duration-300 shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 hover:-translate-y-0.5 flex items-center gap-2 group"
                 >
-                  <span>Lihat Portofolio</span>
+                  <span>View Portfolio</span>
                   <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                 </a>
 
@@ -416,9 +440,9 @@ export function HomeLandingView({
       {settings.about?.status === "visible" && (
         <section id="about" className="relative z-10 py-24 bg-slate-900/60 border-y border-slate-800/80">
           <div className="max-w-7xl mx-auto px-6 lg:px-12">
-            
+
             <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
-              
+
               {/* Left Image */}
               <div className="flex-1 w-full relative">
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-800 bg-slate-900 group">
@@ -439,10 +463,10 @@ export function HomeLandingView({
                 <div>
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-3">
                     <Building2 size={14} />
-                    <span>TENTANG KAMI</span>
+                    <span>ABOUT US</span>
                   </div>
                   <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
-                    PT. Rinel Tech Nusantara
+                    Rinel Tech Nusantara
                   </h2>
                 </div>
 
@@ -520,10 +544,10 @@ export function HomeLandingView({
             <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider">
                 <Briefcase size={14} />
-                <span>KARYA KAMI</span>
+                <span>OUR WORK</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
-                {settings.portfolio.section_title || "Portofolio Proyek Unggulan"}
+                {settings.portfolio.section_title || "Flagship Project Portfolio"}
               </h2>
               <p className="text-slate-400 text-sm sm:text-base">
                 {settings.portfolio.section_description ||
@@ -554,9 +578,22 @@ export function HomeLandingView({
 
                   <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                     <div>
-                      <span className="inline-block text-xs font-semibold text-blue-400 mb-2 px-2.5 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/20">
-                        {project.categories?.[0]?.name || "Software Solution"}
-                      </span>
+                      <div className="flex flex-wrap gap-1.5 mb-2.5">
+                        {project.categories && project.categories.length > 0 ? (
+                          project.categories.map((cat) => (
+                            <span
+                              key={cat.id}
+                              className="inline-block text-xs font-semibold text-blue-400 px-2.5 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/20"
+                            >
+                              {cat.name}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="inline-block text-xs font-semibold text-blue-400 px-2.5 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/20">
+                            Software Solution
+                          </span>
+                        )}
+                      </div>
                       <h3 className="font-bold text-white text-xl leading-snug group-hover:text-blue-400 transition-colors">
                         {project.project_name}
                       </h3>
@@ -579,7 +616,7 @@ export function HomeLandingView({
             <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-bold uppercase tracking-wider">
                 <Users size={14} />
-                <span>TESTIMONI KLIEN</span>
+                <span>CLIENT TESTIMONIALS</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
                 {settings.testimonials.section_title || "Apa Kata Klien Kami"}
@@ -641,7 +678,7 @@ export function HomeLandingView({
             <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-wider">
                 <Layers size={14} />
-                <span>LAYANAN & PAKET</span>
+                <span>SERVICES & PACKAGES</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
                 {settings.services.section_title || "Paket Solusi Teknologi"}
@@ -657,23 +694,21 @@ export function HomeLandingView({
                 return (
                   <div
                     key={pkg.id}
-                    className={`rounded-3xl p-8 transition-all duration-300 flex flex-col justify-between relative bg-slate-900/80 border ${
-                      isPopular
-                        ? "border-blue-500 shadow-2xl shadow-blue-500/15 ring-2 ring-blue-500/30 md:-translate-y-2"
-                        : "border-slate-800 shadow-lg hover:border-slate-700"
-                    }`}
+                    className={`rounded-3xl p-8 transition-all duration-300 flex flex-col justify-between relative bg-slate-900/80 border ${isPopular
+                      ? "border-blue-500 shadow-2xl shadow-blue-500/15 ring-2 ring-blue-500/30 md:-translate-y-2"
+                      : "border-slate-800 shadow-lg hover:border-slate-700"
+                      }`}
                   >
                     {isPopular && (
                       <div className="absolute -top-3.5 right-8 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[11px] font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider shadow-md">
-                        REKOMENDASI
+                        RECOMMENDED
                       </div>
                     )}
 
                     <div className="space-y-6">
                       <div
-                        className={`w-14 h-14 rounded-2xl flex items-center justify-center ${
-                          isPopular ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-slate-800 text-emerald-400 border border-slate-700"
-                        }`}
+                        className={`w-14 h-14 rounded-2xl flex items-center justify-center ${isPopular ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-slate-800 text-emerald-400 border border-slate-700"
+                          }`}
                       >
                         {index === 0 && <Layers size={28} />}
                         {index === 1 && <Cpu size={28} />}
@@ -702,13 +737,12 @@ export function HomeLandingView({
                     <div className="pt-8 mt-auto">
                       <a
                         href="#contact"
-                        className={`w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
-                          isPopular
-                            ? "bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30"
-                            : "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
-                        }`}
+                        className={`w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${isPopular
+                          ? "bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30"
+                          : "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                          }`}
                       >
-                        <span>Pilih Paket</span>
+                        <span>Select a Package</span>
                         <ArrowRight size={16} />
                       </a>
                     </div>
@@ -725,13 +759,13 @@ export function HomeLandingView({
         <section id="contact" className="relative z-10 py-24 bg-slate-900/60 border-t border-slate-800/80">
           <div className="max-w-6xl mx-auto px-6 lg:px-12">
             <div className="bg-slate-900 rounded-3xl shadow-2xl border border-slate-800 overflow-hidden flex flex-col lg:flex-row">
-              
+
               {/* Left Contact Info (NO ADDRESS BOX, Email, Phone/WhatsApp, Social Media) */}
               <div className="flex-1 p-8 sm:p-12 bg-slate-900/90 flex flex-col justify-center space-y-8">
                 <div>
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-wider mb-3">
                     <Send size={14} />
-                    <span>HUBUNGI KAMI</span>
+                    <span>CONTACT US</span>
                   </div>
                   <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-3">
                     {settings.contact?.section_title || "Mari Berkolaborasi"}
@@ -743,7 +777,7 @@ export function HomeLandingView({
                 </div>
 
                 <div className="space-y-5 pt-2">
-                  
+
                   {/* Email Box */}
                   <a
                     href={`mailto:${settings.contact?.email || "contact@rineltech.com"}`}
@@ -753,7 +787,7 @@ export function HomeLandingView({
                       <Mail size={22} />
                     </div>
                     <div className="overflow-hidden">
-                      <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Email Utama</p>
+                      <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Email</p>
                       <p className="text-sm sm:text-base font-bold text-white truncate mt-0.5 group-hover:text-blue-400 transition-colors">
                         {settings.contact?.email || "contact@rineltech.com"}
                       </p>
@@ -771,7 +805,7 @@ export function HomeLandingView({
                       <Phone size={22} />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">WhatsApp / Telepon</p>
+                      <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">WhatsApp / Telephone</p>
                       <p className="text-sm sm:text-base font-bold text-white mt-0.5 group-hover:text-emerald-400 transition-colors">
                         +{settings.contact?.whatsapp_number || "628123456789"}
                       </p>
@@ -780,7 +814,7 @@ export function HomeLandingView({
 
                   {/* Social Media Links */}
                   <div className="pt-2">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Media Sosial</p>
+                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Social Media</p>
                     <div className="flex items-center gap-3">
                       <a
                         href={settings.contact?.linkedin_url || "https://linkedin.com/company/rineltech"}
@@ -816,61 +850,77 @@ export function HomeLandingView({
                     <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
                       <CheckCircle2 size={36} />
                     </div>
-                    <h3 className="text-2xl font-bold text-white">Pesan Terkirim!</h3>
+                    <h3 className="text-2xl font-bold text-white">Message Sent!</h3>
                     <p className="text-sm text-slate-400 max-w-md">
-                      Terima kasih telah menghubungi PT. Rinel Tech Nusantara. Tim kami akan segera menanggapi pesan Anda.
+                      Thank you for contacting Rinel Tech Nusantara. Our team will respond to your message shortly.
                     </p>
                     <button
                       onClick={() => setContactSubmitted(false)}
                       className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition-colors shadow-md"
                     >
-                      Kirim Pesan Lain
+                      Send Another Message
                     </button>
                   </div>
                 ) : (
                   <form onSubmit={handleFormSubmit} className="space-y-5">
                     <div>
                       <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                        Nama Lengkap
+                        Full Name
                       </label>
                       <input
                         type="text"
                         required
-                        placeholder="Masukkan nama Anda"
+                        value={contactFormData.name}
+                        onChange={(e) => setContactFormData({ ...contactFormData, name: e.target.value })}
+                        placeholder="Enter your name"
                         className="w-full px-4 py-3.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-sm text-white placeholder-slate-500 transition-all"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                        Email Perusahaan / Pribadi
+                        Company / Personal Email
                       </label>
                       <input
                         type="email"
                         required
-                        placeholder="email@perusahaan.com"
+                        value={contactFormData.email}
+                        onChange={(e) => setContactFormData({ ...contactFormData, email: e.target.value })}
+                        placeholder="Enter your email address (e.g. name@domain.com)"
                         className="w-full px-4 py-3.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-sm text-white placeholder-slate-500 transition-all"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                        Pesan / Detail Kebutuhan
+                        Message / Requirement Details
                       </label>
                       <textarea
                         rows={4}
                         required
-                        placeholder="Jelaskan kebutuhan proyek atau konsultasi Anda..."
+                        value={contactFormData.message}
+                        onChange={(e) => setContactFormData({ ...contactFormData, message: e.target.value })}
+                        placeholder="Describe your project or consulting needs..."
                         className="w-full px-4 py-3.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-sm text-white placeholder-slate-500 transition-all resize-none"
                       ></textarea>
                     </div>
 
                     <button
                       type="submit"
-                      className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold rounded-xl transition-all duration-300 shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 text-sm tracking-wide flex items-center justify-center gap-2"
+                      disabled={isSubmittingContact}
+                      className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold rounded-xl transition-all duration-300 shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 text-sm tracking-wide flex items-center justify-center gap-2 disabled:opacity-50"
                     >
-                      <span>Kirim Pesan</span>
-                      <Send size={16} />
+                      {isSubmittingContact ? (
+                        <>
+                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                          <span>Validating & Sending...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Send Message</span>
+                          <Send size={16} />
+                        </>
+                      )}
                     </button>
                   </form>
                 )}
@@ -884,9 +934,9 @@ export function HomeLandingView({
       {/* ─── PROFESSIONAL ENTERPRISE FOOTER ─── */}
       <footer className="relative z-10 bg-slate-950 border-t border-slate-800/80 pt-16 pb-8 px-6 lg:px-12 text-slate-400 text-sm">
         <div className="max-w-7xl mx-auto">
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-800/80">
-            
+
             {/* Col 1: Brand & Description (Spans 2 cols on LG) */}
             <div className="lg:col-span-2 space-y-4">
               <div className="flex items-center gap-3">
@@ -900,9 +950,9 @@ export function HomeLandingView({
                   <span className="text-[#84CC16] font-black ml-2">NUSANTARA</span>
                 </div>
               </div>
-              
+
               <p className="text-slate-400 text-xs sm:text-sm leading-relaxed max-w-sm">
-                PT. Rinel Tech Nusantara adalah penyedia layanan transformasi digital, pengembang perangkat lunak enterprise, dan arsitek infrastruktur cloud terpercaya di Indonesia.
+                Rinel Tech Nusantara is a trusted provider of digital transformation services, enterprise software developer, and cloud infrastructure architect in Indonesia.
               </p>
 
               <div className="flex items-center gap-3 pt-2">
@@ -945,14 +995,14 @@ export function HomeLandingView({
 
             {/* Col 2: Navigasi Cepat */}
             <div className="space-y-4">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider">Navigasi Utama</h4>
+              <h4 className="text-xs font-bold text-white uppercase tracking-wider">Main Navigation</h4>
               <ul className="space-y-2.5 text-xs font-medium">
-                <li><a href="#hero" className="hover:text-blue-400 transition-colors">Beranda</a></li>
-                <li><a href="#about" className="hover:text-blue-400 transition-colors">Tentang Kami</a></li>
-                <li><a href="#portfolio" className="hover:text-blue-400 transition-colors">Portofolio Proyek</a></li>
-                <li><a href="#testimonials" className="hover:text-blue-400 transition-colors">Klien & Testimoni</a></li>
-                <li><a href="#services" className="hover:text-blue-400 transition-colors">Layanan & Paket</a></li>
-                <li><a href="#contact" className="hover:text-blue-400 transition-colors">Hubungi Kami</a></li>
+                <li><Link href="/" className="hover:text-blue-400 transition-colors">Home</Link></li>
+                <li><Link href="/blogs" className="hover:text-blue-400 transition-colors">Blogs</Link></li>
+                <li><Link href="/portfolio" className="hover:text-blue-400 transition-colors">Portfolio</Link></li>
+                <li><Link href="/clients" className="hover:text-blue-400 transition-colors">Clients & Testimonials</Link></li>
+                <li><Link href="/services" className="hover:text-blue-400 transition-colors">Services & Packages</Link></li>
+                <li><Link href="/contact" className="hover:text-blue-400 transition-colors">Contact</Link></li>
               </ul>
             </div>
 
@@ -979,14 +1029,14 @@ export function HomeLandingView({
                   </a>
                 </div>
                 <div>
-                  <p className="text-slate-400 font-semibold">WhatsApp / Telepon:</p>
+                  <p className="text-slate-400 font-semibold">WhatsApp / Telephone:</p>
                   <a href={formatWaLink(settings.contact?.whatsapp_number)} target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-emerald-400 transition-colors font-medium">
                     +{settings.contact?.whatsapp_number || "628123456789"}
                   </a>
                 </div>
                 <div>
-                  <p className="text-slate-400 font-semibold">Jam Operasional:</p>
-                  <p className="text-slate-300 font-medium">Senin - Jumat, 08:00 - 17:00 WIB</p>
+                  <p className="text-slate-400 font-semibold">Operating Hours:</p>
+                  <p className="text-slate-300 font-medium">Monday - Friday, 08:00 - 17:00 WIB</p>
                 </div>
               </div>
             </div>
@@ -995,11 +1045,11 @@ export function HomeLandingView({
 
           {/* Bottom Copyright Bar */}
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-            <p>&copy; {new Date().getFullYear()} PT. Rinel Tech Nusantara. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} Rinel Tech Nusantara. All rights reserved.</p>
             <div className="flex items-center gap-6">
-              <span className="hover:text-slate-300 transition-colors cursor-pointer">Kebijakan Privasi</span>
-              <span className="hover:text-slate-300 transition-colors cursor-pointer">Syarat & Ketentuan</span>
-              <span className="hover:text-slate-300 transition-colors cursor-pointer">Keamanan Data</span>
+              <span className="hover:text-slate-300 transition-colors cursor-pointer">Privacy Policy</span>
+              <span className="hover:text-slate-300 transition-colors cursor-pointer">Terms & Conditions</span>
+              <span className="hover:text-slate-300 transition-colors cursor-pointer">Security Data</span>
             </div>
           </div>
 

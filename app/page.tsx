@@ -6,7 +6,7 @@ import { HomeLandingView } from "@/components/landing/home-landing-view";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "PT. Rinel Tech Nusantara | Solusi Teknologi Terintegrasi",
+  title: "Rinel Tech Nusantara | Solusi Teknologi Terintegrasi",
   description: "Mendorong inovasi bisnis melalui pengembangan perangkat lunak, infrastruktur TI yang handal, dan transformasi digital menyeluruh.",
 };
 

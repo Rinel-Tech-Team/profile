@@ -68,7 +68,40 @@ const initialSections: Section[] = [
     isActive: true,
     href: "/admin/home/about",
   },
-
+  {
+    id: "portfolio",
+    title: "Portfolio Section",
+    icon: <FolderOpen className="text-purple-500" size={24} />,
+    description: [
+      "Judul & Subtitle section portfolio",
+      "Batas maksimal proyek ditampilkan",
+      "Visibilitas section",
+    ],
+    isActive: true,
+    href: "/admin/home/portfolio",
+  },
+  {
+    id: "testimonials",
+    title: "Clients & Testimonials",
+    icon: <MessageSquareQuote className="text-indigo-500" size={24} />,
+    description: [
+      "Judul & Subtitle ulasan klien",
+      "Visibilitas section ulasan/klien",
+    ],
+    isActive: true,
+    href: "/admin/home/clients",
+  },
+  {
+    id: "services",
+    title: "Services Section",
+    icon: <Sparkles className="text-amber-500" size={24} />,
+    description: [
+      "Judul & Subtitle section paket/layanan",
+      "Visibilitas section layanan",
+    ],
+    isActive: true,
+    href: "/admin/home/services",
+  },
   {
     id: "contact",
     title: "Contact CTA",

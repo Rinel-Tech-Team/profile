@@ -3,7 +3,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
@@ -31,6 +31,14 @@ import {
   List,
   Tag,
   FileEdit,
+  Briefcase,
+  Building2,
+  Building,
+  Sparkles,
+  UserCheck,
+  MessageSquareQuote,
+  MonitorPlay,
+  HelpCircle,
 } from "lucide-react";
 
 type SidebarProps = {
@@ -79,6 +87,9 @@ const menuGroups: MenuGroup[] = [
           { label: "Overview", href: "/admin/home" },
           { label: "Hero Section", href: "/admin/home/hero" },
           { label: "About Section", href: "/admin/home/about" },
+          { label: "Portfolio Section", href: "/admin/home/portfolio" },
+          { label: "Clients Section", href: "/admin/home/clients" },
+          { label: "Services Section", href: "/admin/home/services" },
           { label: "Contact CTA", href: "/admin/home/contact" },
           { label: "Preview", href: "/admin/home/preview" },
         ],
@@ -193,23 +204,36 @@ const menuGroups: MenuGroup[] = [
 
 /** Icon kecil untuk sub-menu items */
 const subMenuIcons: Record<string, React.ReactNode> = {
+  // Home Section Submenus
+  "Overview": <LayoutDashboard size={16} />,
+  "Hero Section": <Star size={16} />,
+  "About Section": <Building2 size={16} />,
+  "Portfolio Section": <FolderOpen size={16} />,
+  "Clients Section": <Users size={16} />,
+  "Services Section": <Wrench size={16} />,
+  "Contact CTA": <Inbox size={16} />,
+  "Preview": <MonitorPlay size={16} />,
+
+  // Portfolio Submenus
   "All Projects": <List size={16} />,
   "Categories": <Layers size={16} />,
   "Technologies": <Cpu size={16} />,
   "Featured Projects": <Star size={16} />,
+
+  // Blog Submenus
   "All Posts": <List size={16} />,
   "Tags": <Tag size={16} />,
   "Drafts": <FileEdit size={16} />,
+
+  // Clients Submenus
+  "Client List": <UserCheck size={16} />,
+  "Testimonials": <MessageSquareQuote size={16} />,
+  "Industries": <Building size={16} />,
+
+  // Services Submenus
   "All Services": <List size={16} />,
-  "FAQs": <MessageSquare size={16} />,
+  "FAQs": <HelpCircle size={16} />,
   "Pricing / Packages": <Tag size={16} />,
-  "Overview": <LayoutDashboard size={16} />,
-  "Hero Section": <Star size={16} />,
-  "About Section": <Users size={16} />,
-  "Featured Services": <Wrench size={16} />,
-  "Featured Portfolio": <FolderOpen size={16} />,
-  "Contact CTA": <Inbox size={16} />,
-  "Preview": <LayoutDashboard size={16} />,
 };
 
 export function AdminSidebar({ isOpen, onClose }: SidebarProps) {
@@ -234,6 +258,22 @@ export function AdminSidebar({ isOpen, onClose }: SidebarProps) {
   const [expandedMenus, setExpandedMenus] = useState<Record<string, boolean>>(
     getInitialExpanded,
   );
+
+  // Auto-expand menu ketika pathname berubah ke salah satu sub-item
+  useEffect(() => {
+    for (const group of menuGroups) {
+      for (const item of group.items) {
+        if (item.subItems) {
+          const isSubActive = item.subItems.some(
+            (sub) => pathname === sub.href || (sub.href !== "/admin/home" && pathname.startsWith(sub.href))
+          );
+          if (isSubActive) {
+            setExpandedMenus((prev) => ({ ...prev, [item.label]: true }));
+          }
+        }
+      }
+    }
+  }, [pathname]);
 
   const toggleMenu = (label: string) => {
     setExpandedMenus((prev) => ({ ...prev, [label]: !prev[label] }));
@@ -382,13 +422,10 @@ export function AdminSidebar({ isOpen, onClose }: SidebarProps) {
                                           }`}
                                       >
                                         {subMenuIcons[subItem.label] ?? (
-                                          <span className="inline-block h-1.5 w-1.5 rounded-full bg-current" />
+                                          <Sparkles size={16} />
                                         )}
                                       </span>
                                       <span>{subItem.label}</span>
-                                      {isSubActive && (
-                                        <span className="ml-auto h-1 w-1 rounded-full bg-brand-500" />
-                                      )}
                                     </Link>
                                   </li>
                                 );

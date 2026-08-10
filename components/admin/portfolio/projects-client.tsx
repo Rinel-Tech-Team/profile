@@ -42,6 +42,7 @@ import {
   FileSearch,
 } from "lucide-react";
 import { useProjectStore } from "@/stores/portfolio-store";
+import { ProjectGallerySlider, ImageLightboxModal } from "./project-gallery-components";
 
 import Swal from "sweetalert2";
 
@@ -67,6 +68,7 @@ export function ProjectsClient({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [viewingProject, setViewingProject] = useState<PortfolioProjectWithRelations | null>(null);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const {
@@ -362,10 +364,16 @@ export function ProjectsClient({
                       className="transition-colors hover:bg-gray-50/50"
                     >
                       {/* Project Info */}
-                      <td className="px-5 py-4">
+                      <td className="px-5 py-4 max-w-xs md:max-w-md">
                         <div className="flex items-center gap-3.5">
                           {/* Thumbnail */}
-                          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                          <div
+                            onClick={() => project.thumbnail_url && setPreviewImageUrl(project.thumbnail_url)}
+                            className={`flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-100 ${
+                              project.thumbnail_url ? "cursor-pointer hover:opacity-85 hover:border-brand-400 transition-all" : ""
+                            }`}
+                            title={project.thumbnail_url ? "Klik untuk preview gambar" : undefined}
+                          >
                             {project.thumbnail_url ? (
                               <img
                                 src={project.thumbnail_url}
@@ -379,9 +387,9 @@ export function ProjectsClient({
                               />
                             )}
                           </div>
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
-                              <p className="truncate text-sm font-semibold text-gray-900">
+                              <p className="truncate text-sm font-semibold text-gray-900" title={project.project_name}>
                                 {project.project_name}
                               </p>
                               {project.is_featured && (
@@ -391,8 +399,15 @@ export function ProjectsClient({
                                 />
                               )}
                             </div>
-                            <p className="mt-0.5 truncate text-xs text-gray-500">
-                              {project.short_description ?? "—"}
+                            <p
+                              className="mt-0.5 text-xs text-gray-500 line-clamp-2"
+                              title={project.short_description ?? undefined}
+                            >
+                              {project.short_description
+                                ? project.short_description.length > 150
+                                  ? `${project.short_description.slice(0, 150)}...`
+                                  : project.short_description
+                                : "—"}
                             </p>
                           </div>
                         </div>
@@ -1202,22 +1217,27 @@ export function ProjectsClient({
                     </div>
                   )}
 
-                  {viewingProject.gallery_images && viewingProject.gallery_images.length > 0 && (
-                    <div className="pt-4 border-t border-gray-100">
-                      <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Gallery / Screenshots</h4>
-                      <div className="grid grid-cols-2 gap-3">
-                        {viewingProject.gallery_images.map((img, i) => (
-                          <img key={i} src={img.image_url} alt={`Gallery ${i+1}`} className="w-full h-auto rounded-lg object-cover aspect-video bg-gray-100" />
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  <div className="pt-4 border-t border-gray-100">
+                    <ProjectGallerySlider
+                      images={viewingProject.gallery_images || []}
+                      thumbnailUrl={viewingProject.thumbnail_url}
+                      projectName={viewingProject.project_name}
+                      onImageClick={(url) => setPreviewImageUrl(url)}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </>
       )}
+
+      {/* Image Lightbox Modal */}
+      <ImageLightboxModal
+        imageUrl={previewImageUrl}
+        title="Preview Gambar Proyek"
+        onClose={() => setPreviewImageUrl(null)}
+      />
     </div>
   );
 }

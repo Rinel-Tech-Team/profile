@@ -23,6 +23,7 @@ import {
   Trophy,
   X,
 } from "lucide-react";
+import { ProjectGallerySlider, ImageLightboxModal } from "./project-gallery-components";
 
 type Props = {
   initialProjects: PortfolioProjectWithRelations[];
@@ -34,6 +35,7 @@ export function FeaturedClient({ initialProjects, categories, clients = [] }: Pr
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [viewingProject, setViewingProject] = useState<PortfolioProjectWithRelations | null>(null);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
 
   const handleRemoveFeatured = (id: string, name: string) => {
     if (!confirm(`Hapus "${name}" dari Featured?`)) return;
@@ -102,12 +104,18 @@ export function FeaturedClient({ initialProjects, categories, clients = [] }: Pr
               className="group overflow-hidden rounded-xl border border-gray-200 bg-white shadow-theme-xs transition-all hover:border-gray-300 hover:shadow-theme-sm"
             >
               {/* Thumbnail */}
-              <div className="relative aspect-video w-full overflow-hidden bg-gray-100">
+              <div
+                onClick={() => project.thumbnail_url && setPreviewImageUrl(project.thumbnail_url)}
+                className={`relative aspect-video w-full overflow-hidden bg-gray-100 ${
+                  project.thumbnail_url ? "cursor-pointer group/thumb" : ""
+                }`}
+                title={project.thumbnail_url ? "Klik untuk preview gambar" : undefined}
+              >
                 {project.thumbnail_url ? (
                   <img
                     src={project.thumbnail_url}
                     alt={project.project_name}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover/thumb:scale-105"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center">
@@ -147,8 +155,13 @@ export function FeaturedClient({ initialProjects, categories, clients = [] }: Pr
                 </h3>
 
                 {project.short_description && (
-                  <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-gray-500">
-                    {project.short_description}
+                  <p
+                    className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-gray-500"
+                    title={project.short_description}
+                  >
+                    {project.short_description.length > 150
+                      ? `${project.short_description.slice(0, 150)}...`
+                      : project.short_description}
                   </p>
                 )}
 
@@ -323,22 +336,27 @@ export function FeaturedClient({ initialProjects, categories, clients = [] }: Pr
                     </div>
                   )}
 
-                  {viewingProject.gallery_images && viewingProject.gallery_images.length > 0 && (
-                    <div className="pt-4 border-t border-gray-100">
-                      <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Gallery / Screenshots</h4>
-                      <div className="grid grid-cols-2 gap-3">
-                        {viewingProject.gallery_images.map((img, i) => (
-                          <img key={i} src={img.image_url} alt={`Gallery ${i+1}`} className="w-full h-auto rounded-lg object-cover aspect-video bg-gray-100" />
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  <div className="pt-4 border-t border-gray-100">
+                    <ProjectGallerySlider
+                      images={viewingProject.gallery_images || []}
+                      thumbnailUrl={viewingProject.thumbnail_url}
+                      projectName={viewingProject.project_name}
+                      onImageClick={(url) => setPreviewImageUrl(url)}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </>
       )}
+
+      {/* Image Lightbox Modal */}
+      <ImageLightboxModal
+        imageUrl={previewImageUrl}
+        title="Preview Gambar Proyek"
+        onClose={() => setPreviewImageUrl(null)}
+      />
     </div>
   );
 }
