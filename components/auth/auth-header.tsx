@@ -11,7 +11,7 @@ export function AuthHeader({ title, subtitle }: AuthHeaderProps) {
     <div className="text-center">
       <div className="mb-5 flex justify-center">
         <img
-          src="/images/logo.jpg"
+          src="/images/logo-2.png"
           alt="Rinel Tech Logo"
           className="h-16 w-16 rounded-2xl object-cover shadow-lg border border-gray-200"
         />

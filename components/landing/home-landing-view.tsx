@@ -34,6 +34,9 @@ import Link from "next/link";
 import { toast } from "sonner";
 import Swal from "sweetalert2";
 import { sendContactMessageAction } from "@/core/actions/contact";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
+import { PublicHeader } from "@/components/landing/public-header";
+import { PublicFooter } from "@/components/landing/public-footer";
 
 function LinkedinIcon({ className }: { className?: string }) {
   return (
@@ -233,302 +236,243 @@ export function HomeLandingView({
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
-
-      {/* Dynamic Background Glow Elements */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-600/15 blur-[130px] animate-pulse" />
-        <div className="absolute top-[40%] -right-[15%] w-[45%] h-[45%] rounded-full bg-indigo-600/15 blur-[140px]" />
-        <div className="absolute -bottom-[10%] left-[20%] w-[40%] h-[40%] rounded-full bg-emerald-600/10 blur-[120px]" />
+    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
+      
+      {/* Dynamic Animated Background Glow Elements - Light Version */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-white">
+        <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full bg-gradient-to-br from-blue-400/10 to-cyan-400/10 blur-[130px] animate-float-slow" />
+        <div className="absolute top-[25%] -right-[15%] w-[50%] h-[50%] rounded-full bg-gradient-to-bl from-emerald-400/10 to-teal-400/10 blur-[140px] animate-float-medium" />
+        <div className="absolute top-[60%] -left-[10%] w-[45%] h-[45%] rounded-full bg-gradient-to-tr from-blue-400/10 to-cyan-300/10 blur-[120px] animate-pulse-glow" />
+        <div className="absolute -bottom-[10%] right-[15%] w-[45%] h-[45%] rounded-full bg-gradient-to-tl from-emerald-300/10 to-teal-400/10 blur-[130px] animate-float-slow" />
       </div>
 
       {/* ─── HEADER / NAVBAR ─── */}
-      <header className="sticky top-0 z-50 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/80 transition-all duration-300">
-        <div className="max-w-7xl mx-auto px-6 lg:px-12 h-20 flex items-center justify-between">
-
-          {/* Logo & Brand Name */}
-          <Link href="/" className="flex items-center gap-3.5 group">
-            <div className="relative overflow-hidden rounded-xl p-0.5 bg-gradient-to-tr from-blue-600 to-emerald-400 shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform duration-300">
-              <img
-                src="/images/logo.jpg"
-                alt="Rinel Tech Logo"
-                className="w-10 h-10 rounded-[10px] object-cover bg-slate-900"
-              />
-            </div>
-            <div className="flex items-center tracking-tight font-black text-xl sm:text-2xl font-sans">
-              <span className="text-[#2563EB] font-black">RINEL TECH</span>
-              <span className="text-[#84CC16] font-black ml-2">NUSANTARA</span>
-            </div>
-          </Link>
-
-          {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-300">
-            <Link href="/" className="hover:text-blue-400 transition-colors py-1">
-              Home
-            </Link>
-            <Link href="/blogs" className="hover:text-blue-400 transition-colors py-1">
-              Blogs
-            </Link>
-            <Link href="/portfolio" className="hover:text-blue-400 transition-colors py-1">
-              Portfolio
-            </Link>
-            <Link href="/clients" className="hover:text-blue-400 transition-colors py-1">
-              Clients
-            </Link>
-            <Link href="/services" className="hover:text-blue-400 transition-colors py-1">
-              Services
-            </Link>
-            <Link href="/contact" className="hover:text-blue-400 transition-colors py-1">
-              Contact
-            </Link>
-          </nav>
-
-          {/* Right Action Button */}
-          <div className="hidden md:flex items-center gap-4">
-            <Link
-              href="/contact"
-              className="relative inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] transition-all duration-300"
-            >
-              <span>Konsultasi Proyek</span>
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-
-          {/* Mobile Menu Toggle */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-slate-300 hover:text-white rounded-lg hover:bg-slate-800/60 transition-colors"
-            aria-label="Toggle Navigation"
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-
-        {/* Mobile Dropdown Menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden border-b border-slate-800 bg-slate-900/95 backdrop-blur-2xl px-6 py-5 space-y-4 animate-in slide-in-from-top-4 duration-300">
-            <Link href="/" onClick={() => setMobileMenuOpen(false)} className="block font-semibold text-white hover:text-blue-400">
-              Home
-            </Link>
-            <Link href="/blogs" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
-              Blogs
-            </Link>
-            <Link href="/portfolio" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
-              Portfolio
-            </Link>
-            <Link href="/clients" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
-              Clients
-            </Link>
-            <Link href="/services" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
-              Services
-            </Link>
-            <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
-              Contact
-            </Link>
-            <div className="pt-2">
-              <Link
-                href="/contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 text-white font-bold text-sm shadow-md"
-              >
-                <span>Konsultasi Proyek</span>
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-          </div>
-        )}
-      </header>
+      <PublicHeader activePage="home" isPreview={isPreview} />
 
       {/* ─── HERO SECTION ─── */}
-      {settings.hero?.status === "visible" && (
-        <section id="hero" className="relative z-10 px-6 lg:px-12 py-20 lg:py-32 max-w-7xl mx-auto overflow-hidden">
-          <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
+      {settings.hero?.status === "visible" && (() => {
+        const isVideoUrl = (url?: string) => {
+          if (!url) return false;
+          const lower = url.trim().toLowerCase();
+          return (
+            lower.endsWith(".mp4") ||
+            lower.endsWith(".webm") ||
+            lower.endsWith(".mov") ||
+            lower.endsWith(".ogv") ||
+            lower.endsWith(".m4v") ||
+            lower.includes("/video/upload/") ||
+            lower.includes("/video/")
+          );
+        };
 
-            {/* Left Hero Text */}
-            <div className="flex-1 space-y-8 text-center lg:text-left">
+        const bgVideo = settings.hero.background_video_url?.trim();
+        const bgImg = settings.hero.background_url?.trim();
 
-              {/* Badge */}
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold tracking-wide uppercase">
-                <Sparkles size={14} className="animate-spin text-blue-400" style={{ animationDuration: "6s" }} />
-                <span>RINEL TECH NUSANTARA • DIGITAL INNOVATION</span>
-              </div>
+        // Determine if video or image
+        const heroVideoUrl = isVideoUrl(bgVideo)
+          ? bgVideo
+          : isVideoUrl(bgImg)
+          ? bgImg
+          : bgVideo || null;
 
-              {/* Headline */}
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12]">
-                {settings.hero.headline || "Solusi Teknologi Terintegrasi untuk Masa Depan Digital Anda"}
-              </h1>
+        const heroImageUrl = !heroVideoUrl && bgImg ? bgImg : null;
 
-              {/* Subheadline */}
-              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl font-normal mx-auto lg:mx-0">
-                {settings.hero.subheadline ||
-                  "Mendorong inovasi bisnis melalui pengembangan perangkat lunak, infrastruktur TI yang handal, dan transformasi digital menyeluruh dengan keahlian teknis terdepan."}
-              </p>
-
-              {/* CTA Buttons */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-                <a
-                  href="#portfolio"
-                  className="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-xl transition-all duration-300 shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 hover:-translate-y-0.5 flex items-center gap-2 group"
-                >
-                  <span>View Portfolio</span>
-                  <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                </a>
-
-                <a
-                  href={settings.hero.cta_link || "#contact"}
-                  className="px-8 py-4 bg-slate-900/90 border border-slate-700 text-slate-100 font-bold rounded-xl hover:bg-slate-800 hover:border-slate-600 transition-all duration-300 shadow-sm flex items-center gap-2"
-                >
-                  <MessageSquare size={18} className="text-blue-400" />
-                  <span>{settings.hero.cta_text || "Hubungi Kami"}</span>
-                </a>
-              </div>
-
-              {/* Trust Badges */}
-              <div className="pt-6 border-t border-slate-800/80 grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 text-left">
-                <div className="flex items-center gap-2.5">
-                  <Shield size={18} className="text-emerald-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-400">Enterprise Security</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <Cpu size={18} className="text-blue-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-400">High Scalability</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <Clock size={18} className="text-indigo-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-400">24/7 SLA Support</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Presentation Image Card */}
-            <div className="flex-1 w-full relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-800 bg-slate-900/80 backdrop-blur-xl group">
-                <div className="absolute inset-0 bg-gradient-to-tr from-blue-600/20 via-transparent to-emerald-500/10 opacity-60 group-hover:opacity-80 transition-opacity" />
-                <img
-                  src={
-                    settings.hero.background_url ||
-                    "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=800"
+        return (
+          <section id="hero" className="relative z-10 w-full min-h-screen flex items-center justify-center overflow-hidden pt-24 lg:pt-28 pb-16">
+            {/* Background Media */}
+            {heroVideoUrl ? (
+              <video 
+                autoPlay 
+                loop 
+                muted 
+                playsInline 
+                preload="auto"
+                ref={(el) => {
+                  if (el) {
+                    el.muted = true;
+                    el.play().catch(() => {});
                   }
-                  alt="Solusi Teknologi Rinel Tech"
-                  className="w-full h-[380px] sm:h-[480px] object-cover group-hover:scale-105 transition-transform duration-700"
-                />
+                }}
+                className="absolute inset-0 w-full h-full object-cover z-0"
+                src={heroVideoUrl} 
+              />
+            ) : heroImageUrl ? (
+              <img 
+                src={heroImageUrl} 
+                alt="Hero Background"
+                className="absolute inset-0 w-full h-full object-cover z-0" 
+              />
+            ) : (
+              <div className="absolute inset-0 bg-gradient-to-tr from-blue-900 to-emerald-900 z-0" />
+            )}
+            
+            {/* Dark Overlay for Readability */}
+            <div className="absolute inset-0 bg-slate-950/70 z-10" />
 
-                {/* Floating Metric Badge */}
-                <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-slate-900/90 backdrop-blur-md border border-slate-700/80 shadow-xl flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center">
-                      <Award size={22} />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-white">Top Rated Tech Partner</p>
-                      <p className="text-[11px] text-slate-400">Pengembangan Software & Cloud Solutions</p>
-                    </div>
+          {/* Content Wrapper */}
+          <div className="relative z-20 px-6 lg:px-12 py-20 lg:py-32 max-w-7xl mx-auto w-full text-center">
+            <div className="max-w-4xl mx-auto space-y-8 flex flex-col items-center">
+               <ScrollReveal variant="fade-down" delay={100} reAnimate={true}>
+                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-semibold tracking-wide uppercase backdrop-blur-md">
+                   <Sparkles size={14} className="animate-spin text-blue-300" style={{ animationDuration: "6s" }} />
+                   <span>RINEL TECH NUSANTARA • DIGITAL INNOVATION</span>
+                 </div>
+               </ScrollReveal>
+               
+               <ScrollReveal variant="fade-up" delay={200} reAnimate={true}>
+                 <h1 className="text-4xl sm:text-5xl lg:text-7xl font-black tracking-tight text-white leading-[1.12]">
+                   {settings.hero.headline || "Solusi Teknologi Terintegrasi untuk Masa Depan Digital Anda"}
+                 </h1>
+               </ScrollReveal>
+               
+               <ScrollReveal variant="fade-up" delay={300} reAnimate={true}>
+                 <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl font-normal mx-auto">
+                   {settings.hero.subheadline ||
+                     "Mendorong inovasi bisnis melalui pengembangan perangkat lunak, infrastruktur TI yang handal, dan transformasi digital menyeluruh dengan keahlian teknis terdepan."}
+                 </p>
+               </ScrollReveal>
+
+               <ScrollReveal variant="fade-up" delay={400} reAnimate={true}>
+                  <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
+                     <a href="#portfolio" className="interactive-btn px-8 py-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 active:scale-95 flex items-center gap-2 group cursor-pointer">
+                        <span>View Portfolio</span>
+                        <ArrowRight size={18} className="group-hover:translate-x-1.5 transition-transform duration-300" />
+                     </a>
+                     <a href={settings.hero.cta_link || "#contact"} className="interactive-btn px-8 py-4 bg-white/10 backdrop-blur-md border border-white/20 text-white font-bold rounded-xl hover:bg-white/20 hover:border-white/30 active:scale-95 shadow-sm flex items-center gap-2 cursor-pointer">
+                        <MessageSquare size={18} className="text-blue-300" />
+                        <span>{settings.hero.cta_text || "Hubungi Kami"}</span>
+                     </a>
                   </div>
-                  <div className="hidden sm:flex items-center gap-1 text-amber-400 text-xs font-bold">
-                    <Star size={16} fill="currentColor" />
-                    <span>5.0</span>
-                  </div>
-                </div>
-              </div>
+               </ScrollReveal>
+
+               {/* Trust Badges */}
+               <ScrollReveal variant="fade-up" delay={500} reAnimate={true}>
+                 <div className="pt-8 mt-4 border-t border-white/20 flex flex-wrap justify-center gap-6 sm:gap-10">
+                   <div className="flex items-center gap-2.5 group cursor-default">
+                     <Shield size={20} className="text-emerald-400 shrink-0 group-hover:scale-110 transition-transform" />
+                     <span className="text-sm font-semibold text-slate-300 group-hover:text-white transition-colors">Enterprise Security</span>
+                   </div>
+                   <div className="flex items-center gap-2.5 group cursor-default">
+                     <Cpu size={20} className="text-blue-400 shrink-0 group-hover:scale-110 transition-transform" />
+                     <span className="text-sm font-semibold text-slate-300 group-hover:text-white transition-colors">High Scalability</span>
+                   </div>
+                   <div className="flex items-center gap-2.5 group cursor-default">
+                     <Clock size={20} className="text-emerald-400 shrink-0 group-hover:scale-110 transition-transform" />
+                     <span className="text-sm font-semibold text-slate-300 group-hover:text-white transition-colors">24/7 SLA Support</span>
+                   </div>
+                 </div>
+               </ScrollReveal>
             </div>
-
           </div>
         </section>
-      )}
+        );
+      })()}
 
       {/* ─── ABOUT SECTION ─── */}
       {settings.about?.status === "visible" && (
-        <section id="about" className="relative z-10 py-24 bg-slate-900/60 border-y border-slate-800/80">
+        <section id="about" className="relative z-10 py-24 bg-white border-y border-slate-100">
           <div className="max-w-7xl mx-auto px-6 lg:px-12">
 
             <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
 
               {/* Left Image */}
               <div className="flex-1 w-full relative">
-                <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-800 bg-slate-900 group">
-                  <img
-                    src={
-                      settings.about.image_url ||
-                      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=800"
-                    }
-                    alt="PT Rinel Tech Nusantara Team"
-                    className="w-full h-[380px] sm:h-[460px] object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
-                </div>
+                <ScrollReveal variant="fade-left" delay={100} reAnimate={true}>
+                  <div className="relative rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-slate-50 group">
+                    <img
+                      src={
+                        settings.about.image_url ||
+                        "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=800"
+                      }
+                      alt="PT Rinel Tech Nusantara Team"
+                      className="w-full h-[380px] sm:h-[460px] object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent" />
+                  </div>
+                </ScrollReveal>
               </div>
 
               {/* Right Content */}
               <div className="flex-1 space-y-6">
-                <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-3">
-                    <Building2 size={14} />
-                    <span>ABOUT US</span>
+                <ScrollReveal variant="fade-down" delay={150} reAnimate={true}>
+                  <div>
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 text-xs font-bold uppercase tracking-wider mb-3">
+                      <Building2 size={14} />
+                      <span>ABOUT US</span>
+                    </div>
+                    <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
+                      Rinel Tech Nusantara
+                    </h2>
                   </div>
-                  <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
-                    Rinel Tech Nusantara
-                  </h2>
-                </div>
+                </ScrollReveal>
 
-                <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
-                  {settings.about.description ||
-                    "Sebagai penyedia teknologi terkemuka, kami berkomitmen untuk memberikan solusi TI yang inovatif, andal, dan dapat diandalkan untuk berbagai sektor industri. Dengan pengalaman bertahun-tahun, tim ahli kami merancang arsitektur sistem yang mengoptimalkan efisiensi operasional dan mempercepat pertumbuhan bisnis klien kami di era digital."}
-                </p>
+                <ScrollReveal variant="fade-up" delay={250} reAnimate={true}>
+                  <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
+                    {settings.about.description ||
+                      "Sebagai penyedia teknologi terkemuka, kami berkomitmen untuk memberikan solusi TI yang inovatif, andal, dan dapat diandalkan untuk berbagai sektor industri. Dengan pengalaman bertahun-tahun, tim ahli kami merancang arsitektur sistem yang mengoptimalkan efisiensi operasional dan mempercepat pertumbuhan bisnis klien kami di era digital."}
+                  </p>
+                </ScrollReveal>
 
                 {/* Visi & Misi Cards if configured */}
                 {(settings.about.vision || settings.about.mission) && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                     {settings.about.vision && (
-                      <div className="p-4 rounded-2xl bg-slate-800/50 border border-slate-700/60 space-y-2">
-                        <div className="flex items-center gap-2 text-blue-400 font-bold text-sm">
-                          <Compass size={18} />
-                          <span>Visi</span>
+                      <ScrollReveal variant="flip-up" delay={300} reAnimate={true}>
+                        <div className="interactive-card p-4.5 rounded-2xl bg-white border border-slate-200 hover:border-blue-400 hover:shadow-lg hover:shadow-blue-500/10 space-y-2">
+                          <div className="flex items-center gap-2 text-blue-600 font-bold text-sm">
+                            <Compass size={18} />
+                            <span>Visi</span>
+                          </div>
+                          <p className="text-xs text-slate-600 leading-relaxed">{settings.about.vision}</p>
                         </div>
-                        <p className="text-xs text-slate-300 leading-relaxed">{settings.about.vision}</p>
-                      </div>
+                      </ScrollReveal>
                     )}
 
                     {settings.about.mission && (
-                      <div className="p-4 rounded-2xl bg-slate-800/50 border border-slate-700/60 space-y-2">
-                        <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
-                          <Target size={18} />
-                          <span>Misi</span>
+                      <ScrollReveal variant="flip-up" delay={450} reAnimate={true}>
+                        <div className="interactive-card p-4.5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-500/10 space-y-2">
+                          <div className="flex items-center gap-2 text-emerald-600 font-bold text-sm">
+                            <Target size={18} />
+                            <span>Misi</span>
+                          </div>
+                          <p className="text-xs text-slate-600 leading-relaxed">{settings.about.mission}</p>
                         </div>
-                        <p className="text-xs text-slate-300 leading-relaxed">{settings.about.mission}</p>
-                      </div>
+                      </ScrollReveal>
                     )}
                   </div>
                 )}
 
                 {/* Dynamic Counter Metrics */}
-                <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800">
-                  <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center">
-                    <p className="text-2xl sm:text-3xl font-black text-blue-400">
-                      {settings.about.experience_years ?? 5}+
-                    </p>
-                    <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mt-1">
-                      Tahun Pengalaman
-                    </p>
-                  </div>
+                <ScrollReveal variant="zoom-in" delay={500} reAnimate={true}>
+                  <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-100">
+                    <div className="interactive-card p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-400 hover:shadow-md text-center group cursor-default">
+                      <p className="text-2xl sm:text-3xl font-black text-blue-600 group-hover:scale-110 transition-transform duration-300">
+                        {settings.about.experience_years ?? 5}+
+                      </p>
+                      <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-1 group-hover:text-slate-800 transition-colors">
+                        Tahun Pengalaman
+                      </p>
+                    </div>
 
-                  <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center">
-                    <p className="text-2xl sm:text-3xl font-black text-emerald-400">
-                      {settings.about.project_count ?? 50}+
-                    </p>
-                    <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mt-1">
-                      Proyek Selesai
-                    </p>
-                  </div>
+                    <div className="interactive-card p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-400 hover:shadow-md text-center group cursor-default">
+                      <p className="text-2xl sm:text-3xl font-black text-emerald-600 group-hover:scale-110 transition-transform duration-300">
+                        {settings.about.project_count ?? 50}+
+                      </p>
+                      <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-1 group-hover:text-slate-800 transition-colors">
+                        Proyek Selesai
+                      </p>
+                    </div>
 
-                  <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center">
-                    <p className="text-2xl sm:text-3xl font-black text-indigo-400">
-                      {settings.about.client_count ?? 20}+
-                    </p>
-                    <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mt-1">
-                      Klien Puas
-                    </p>
+                    <div className="interactive-card p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-indigo-400 hover:shadow-md text-center group cursor-default">
+                      <p className="text-2xl sm:text-3xl font-black text-indigo-600 group-hover:scale-110 transition-transform duration-300">
+                        {settings.about.client_count ?? 20}+
+                      </p>
+                      <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-1 group-hover:text-slate-800 transition-colors">
+                        Klien Puas
+                      </p>
+                    </div>
                   </div>
-                </div>
+                </ScrollReveal>
 
               </div>
             </div>
@@ -539,70 +483,56 @@ export function HomeLandingView({
 
       {/* ─── PORTFOLIO SECTION ─── */}
       {settings.portfolio?.status === "visible" && (
-        <section id="portfolio" className="relative z-10 py-24 bg-slate-900/40 border-t border-slate-800/80">
+        <section id="portfolio" className="relative z-10 py-24 bg-slate-50 border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-6 lg:px-12">
-            <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider">
-                <Briefcase size={14} />
-                <span>OUR WORK</span>
+            <ScrollReveal variant="fade-down" delay={100} reAnimate={true}>
+              <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold uppercase tracking-wider">
+                  <Briefcase size={14} />
+                  <span>OUR WORK</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
+                  {settings.portfolio.section_title || "Flagship Project Portfolio"}
+                </h2>
+                <p className="text-slate-600 text-sm sm:text-base">
+                  {settings.portfolio.section_description ||
+                    "Kumpulan solusi teknologi yang telah kami implementasikan untuk membantu transformasi operasional klien kami."}
+                </p>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
-                {settings.portfolio.section_title || "Flagship Project Portfolio"}
-              </h2>
-              <p className="text-slate-400 text-sm sm:text-base">
-                {settings.portfolio.section_description ||
-                  "Kumpulan solusi teknologi yang telah kami implementasikan untuk membantu transformasi operasional klien kami."}
-              </p>
-            </div>
+            </ScrollReveal>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {displayProjects.map((project) => (
-                <div
-                  key={project.id}
-                  className="bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 hover:border-slate-700 shadow-lg hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-300 group flex flex-col"
-                >
-                  <div className="aspect-[16/10] bg-slate-800 overflow-hidden relative">
-                    {project.thumbnail_url ? (
-                      <img
-                        src={project.thumbnail_url}
-                        alt={project.project_name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-slate-500 font-medium">
-                        Rinel Tech Project
+              {displayProjects.map((project, idx) => (
+                <ScrollReveal key={project.id} variant="flip-up" delay={150 + idx * 120} reAnimate={true}>
+                  <div className="interactive-card bg-white rounded-3xl overflow-hidden border border-slate-200 hover:border-blue-400 shadow-md hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300 group flex flex-col cursor-pointer h-full">
+                    <div className="aspect-[16/10] bg-slate-100 overflow-hidden relative">
+                      {project.thumbnail_url ? (
+                        <img src={project.thumbnail_url} alt={project.project_name} className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-slate-400 font-medium">Rinel Tech Project</div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
+                    </div>
+                    <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                      <div>
+                        <div className="flex flex-wrap gap-1.5 mb-2.5">
+                          {project.categories && project.categories.length > 0 ? (
+                            project.categories.map((cat) => (
+                              <span key={cat.id} className="inline-block text-xs font-semibold text-blue-700 px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 group-hover:border-blue-300 transition-colors">{cat.name}</span>
+                            ))
+                          ) : (
+                            <span className="inline-block text-xs font-semibold text-blue-700 px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200">Software Solution</span>
+                          )}
+                        </div>
+                        <h3 className="font-bold text-slate-900 text-xl leading-snug group-hover:text-blue-600 transition-colors flex items-center justify-between">
+                          <span>{project.project_name}</span>
+                          <ArrowRight size={18} className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-blue-600 shrink-0" />
+                        </h3>
+                        <p className="text-xs sm:text-sm text-slate-600 mt-2 line-clamp-2 leading-relaxed">{project.short_description}</p>
                       </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-80" />
-                  </div>
-
-                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                    <div>
-                      <div className="flex flex-wrap gap-1.5 mb-2.5">
-                        {project.categories && project.categories.length > 0 ? (
-                          project.categories.map((cat) => (
-                            <span
-                              key={cat.id}
-                              className="inline-block text-xs font-semibold text-blue-400 px-2.5 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/20"
-                            >
-                              {cat.name}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="inline-block text-xs font-semibold text-blue-400 px-2.5 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/20">
-                            Software Solution
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="font-bold text-white text-xl leading-snug group-hover:text-blue-400 transition-colors">
-                        {project.project_name}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-slate-400 mt-2 line-clamp-2 leading-relaxed">
-                        {project.short_description}
-                      </p>
                     </div>
                   </div>
-                </div>
+                </ScrollReveal>
               ))}
             </div>
           </div>
@@ -611,60 +541,60 @@ export function HomeLandingView({
 
       {/* ─── TESTIMONIALS SECTION ─── */}
       {settings.testimonials?.status === "visible" && (
-        <section id="testimonials" className="relative z-10 py-24 border-t border-slate-800/80">
+        <section id="testimonials" className="relative z-10 py-24 border-t border-slate-200 bg-white">
           <div className="max-w-7xl mx-auto px-6 lg:px-12">
-            <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-bold uppercase tracking-wider">
-                <Users size={14} />
-                <span>CLIENT TESTIMONIALS</span>
+            <ScrollReveal variant="fade-up" delay={100} reAnimate={true}>
+              <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold uppercase tracking-wider">
+                  <Users size={14} />
+                  <span>CLIENT TESTIMONIALS</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
+                  {settings.testimonials.section_title || "Apa Kata Klien Kami"}
+                </h2>
+                {settings.testimonials.section_description && (
+                  <p className="text-slate-600 text-sm sm:text-base">
+                    {settings.testimonials.section_description}
+                  </p>
+                )}
               </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
-                {settings.testimonials.section_title || "Apa Kata Klien Kami"}
-              </h2>
-              {settings.testimonials.section_description && (
-                <p className="text-slate-400 text-sm sm:text-base">
-                  {settings.testimonials.section_description}
-                </p>
-              )}
-            </div>
+            </ScrollReveal>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {displayTestimonials.map((t) => (
-                <div
-                  key={t.id}
-                  className="bg-slate-900/90 p-8 rounded-3xl border border-slate-800 shadow-md hover:shadow-xl hover:border-slate-700 transition-all duration-300 flex flex-col justify-between space-y-6"
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-1 text-amber-400">
-                      {Array.from({ length: t.rating || 5 }).map((_, i) => (
-                        <Star key={i} size={18} fill="currentColor" />
-                      ))}
-                    </div>
-                    <p className="text-slate-300 text-sm sm:text-base italic leading-relaxed">
-                      "{t.content}"
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-4 pt-4 border-t border-slate-800">
-                    <div className="w-12 h-12 rounded-full bg-slate-800 overflow-hidden shrink-0 border border-slate-700">
-                      {t.avatar_url ? (
-                        <img src={t.avatar_url} alt={t.author_name || "Client Avatar"} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-blue-600/30 text-blue-400 font-bold text-sm">
-                          {(t.author_name || t.client?.company_name || "K").charAt(0)}
-                        </div>
-                      )}
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-white text-sm sm:text-base">
-                        {t.author_name || t.client?.company_name || "Client Name"}
-                      </h4>
-                      <p className="text-xs text-slate-400">
-                        {t.author_position || (t.client?.company_name ? `Client at ${t.client.company_name}` : "Verified Client")}
+              {displayTestimonials.map((t, idx) => (
+                <ScrollReveal key={t.id} variant="fade-right" delay={150 + idx * 150} reAnimate={true}>
+                  <div className="interactive-card bg-white p-8 rounded-3xl border border-slate-200 hover:border-indigo-400 shadow-md hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-300 flex flex-col justify-between space-y-6 group cursor-default h-full">
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-1 text-amber-400 group-hover:scale-105 transition-transform duration-300 origin-left">
+                        {Array.from({ length: t.rating || 5 }).map((_, i) => (
+                          <Star key={i} size={18} fill="currentColor" />
+                        ))}
+                      </div>
+                      <p className="text-slate-700 text-sm sm:text-base italic leading-relaxed">
+                        "{t.content}"
                       </p>
                     </div>
+                    <div className="flex items-center gap-4 pt-4 border-t border-slate-100">
+                      <div className="w-12 h-12 rounded-full bg-slate-100 overflow-hidden shrink-0 border border-slate-300 group-hover:border-indigo-400 transition-colors">
+                        {t.avatar_url ? (
+                          <img src={t.avatar_url} alt={t.author_name || "Client Avatar"} className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-blue-100 text-blue-700 font-bold text-sm">
+                            {(t.author_name || t.client?.company_name || "K").charAt(0)}
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-slate-900 text-sm sm:text-base group-hover:text-indigo-600 transition-colors">
+                          {t.author_name || t.client?.company_name || "Client Name"}
+                        </h4>
+                        <p className="text-xs text-slate-500">
+                          {t.author_position || (t.client?.company_name ? `Client at ${t.client.company_name}` : "Verified Client")}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                </ScrollReveal>
               ))}
             </div>
           </div>
@@ -673,80 +603,83 @@ export function HomeLandingView({
 
       {/* ─── SERVICES / PRICING PACKAGES SECTION (KEDUA TERAKHIR, DI ATAS CONTACT CTA) ─── */}
       {settings.services?.status === "visible" && (
-        <section id="services" className="relative z-10 py-24 bg-slate-900/40 border-t border-slate-800/80">
+        <section id="services" className="relative z-10 py-24 bg-slate-50 border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-6 lg:px-12">
-            <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-wider">
-                <Layers size={14} />
-                <span>SERVICES & PACKAGES</span>
+            <ScrollReveal variant="fade-down" delay={100} reAnimate={true}>
+              <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold uppercase tracking-wider">
+                  <Layers size={14} />
+                  <span>SERVICES & PACKAGES</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
+                  {settings.services.section_title || "Paket Solusi Teknologi"}
+                </h2>
+                <p className="text-slate-600 text-sm sm:text-base">
+                  {settings.services.section_description || "Layanan terstruktur yang dapat disesuaikan dengan skala dan target kebutuhan bisnis Anda."}
+                </p>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
-                {settings.services.section_title || "Paket Solusi Teknologi"}
-              </h2>
-              <p className="text-slate-400 text-sm sm:text-base">
-                {settings.services.section_description || "Layanan terstruktur yang dapat disesuaikan dengan skala dan target kebutuhan bisnis Anda."}
-              </p>
-            </div>
+            </ScrollReveal>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
               {displayPackages.map((pkg, index) => {
-                const isPopular = pkg.is_popular || index === 1;
+                const isPopular = Boolean(pkg.is_popular);
                 return (
-                  <div
-                    key={pkg.id}
-                    className={`rounded-3xl p-8 transition-all duration-300 flex flex-col justify-between relative bg-slate-900/80 border ${isPopular
-                      ? "border-blue-500 shadow-2xl shadow-blue-500/15 ring-2 ring-blue-500/30 md:-translate-y-2"
-                      : "border-slate-800 shadow-lg hover:border-slate-700"
-                      }`}
-                  >
-                    {isPopular && (
-                      <div className="absolute -top-3.5 right-8 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[11px] font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider shadow-md">
-                        RECOMMENDED
-                      </div>
-                    )}
+                  <ScrollReveal key={pkg.id} variant="zoom-in" delay={150 + index * 150} reAnimate={true}>
+                    <div
+                      className={`interactive-card rounded-3xl p-8 transition-all duration-300 flex flex-col justify-between relative bg-white border h-full ${isPopular
+                        ? "border-blue-500 shadow-xl shadow-blue-500/20 ring-2 ring-blue-500/40 md:-translate-y-2 hover:border-blue-400"
+                        : "border-slate-200 shadow-md hover:border-blue-300 hover:shadow-lg hover:shadow-blue-500/10"
+                        }`}
+                    >
+                      {isPopular && (
+                        <div className="absolute -top-3.5 right-8 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[11px] font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider shadow-md animate-pulse">
+                          RECOMMENDED
+                        </div>
+                      )}
 
-                    <div className="space-y-6">
-                      <div
-                        className={`w-14 h-14 rounded-2xl flex items-center justify-center ${isPopular ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-slate-800 text-emerald-400 border border-slate-700"
-                          }`}
-                      >
-                        {index === 0 && <Layers size={28} />}
-                        {index === 1 && <Cpu size={28} />}
-                        {index >= 2 && <Server size={28} />}
+                      <div className="space-y-6">
+                        <div
+                          className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${isPopular ? "bg-blue-50 text-blue-600 border border-blue-200" : "bg-slate-50 text-emerald-600 border border-slate-200"
+                            }`}
+                        >
+                          {index === 0 && <Layers size={28} />}
+                          {index === 1 && <Cpu size={28} />}
+                          {index >= 2 && <Server size={28} />}
+                        </div>
+
+                        <div>
+                          <h3 className="font-extrabold text-2xl text-slate-900 mb-2">{pkg.name}</h3>
+                          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{pkg.description}</p>
+                        </div>
+
+                        {/* Features List */}
+                        <div className="space-y-3.5 pt-4 border-t border-slate-100">
+                          {pkg.features?.map((feature, idx) => (
+                            <div key={idx} className="flex items-start gap-3 text-xs sm:text-sm text-slate-700 font-medium">
+                              <CheckCircle2
+                                size={18}
+                                className={`shrink-0 mt-0.5 ${isPopular ? "text-blue-600" : "text-emerald-600"}`}
+                              />
+                              <span>{feature}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
 
-                      <div>
-                        <h3 className="font-extrabold text-2xl text-white mb-2">{pkg.name}</h3>
-                        <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{pkg.description}</p>
-                      </div>
-
-                      {/* Features List */}
-                      <div className="space-y-3.5 pt-4 border-t border-slate-800">
-                        {pkg.features?.map((feature, idx) => (
-                          <div key={idx} className="flex items-start gap-3 text-xs sm:text-sm text-slate-300 font-medium">
-                            <CheckCircle2
-                              size={18}
-                              className={`shrink-0 mt-0.5 ${isPopular ? "text-blue-400" : "text-emerald-400"}`}
-                            />
-                            <span>{feature}</span>
-                          </div>
-                        ))}
+                      <div className="pt-8 mt-auto">
+                        <a
+                          href="#contact"
+                          className={`interactive-btn w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all ${isPopular
+                            ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-lg shadow-blue-600/30"
+                            : "bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 hover:border-slate-400"
+                            }`}
+                        >
+                          <span>Select a Package</span>
+                          <ArrowRight size={16} />
+                        </a>
                       </div>
                     </div>
-
-                    <div className="pt-8 mt-auto">
-                      <a
-                        href="#contact"
-                        className={`w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${isPopular
-                          ? "bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30"
-                          : "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
-                          }`}
-                      >
-                        <span>Select a Package</span>
-                        <ArrowRight size={16} />
-                      </a>
-                    </div>
-                  </div>
+                  </ScrollReveal>
                 );
               })}
             </div>
@@ -756,305 +689,190 @@ export function HomeLandingView({
 
       {/* ─── CONTACT SECTION (TERAKHIR) ─── */}
       {settings.contact?.status === "visible" && (
-        <section id="contact" className="relative z-10 py-24 bg-slate-900/60 border-t border-slate-800/80">
+        <section id="contact" className="relative z-10 py-24 bg-white border-t border-slate-100">
           <div className="max-w-6xl mx-auto px-6 lg:px-12">
-            <div className="bg-slate-900 rounded-3xl shadow-2xl border border-slate-800 overflow-hidden flex flex-col lg:flex-row">
+            <div className="bg-slate-50 rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col lg:flex-row">
 
-              {/* Left Contact Info (NO ADDRESS BOX, Email, Phone/WhatsApp, Social Media) */}
-              <div className="flex-1 p-8 sm:p-12 bg-slate-900/90 flex flex-col justify-center space-y-8">
-                <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-wider mb-3">
-                    <Send size={14} />
-                    <span>CONTACT US</span>
-                  </div>
-                  <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-3">
-                    {settings.contact?.section_title || "Mari Berkolaborasi"}
-                  </h2>
-                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                    {settings.contact?.section_subtitle ||
-                      "Hubungi tim kami untuk mendiskusikan kebutuhan arsitektur sistem, perangkat lunak, maupun solusi digital bisnis Anda."}
-                  </p>
-                </div>
-
-                <div className="space-y-5 pt-2">
-
-                  {/* Email Box */}
-                  <a
-                    href={`mailto:${settings.contact?.email || "contact@rineltech.com"}`}
-                    className="flex items-center gap-4 p-4 rounded-2xl bg-slate-800/60 border border-slate-700/80 hover:bg-slate-800 hover:border-blue-500/50 transition-all group"
-                  >
-                    <div className="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                      <Mail size={22} />
+              {/* Left Contact Info */}
+              <ScrollReveal variant="fade-left" delay={150} reAnimate={true} className="flex-1 flex flex-col w-full">
+                <div className="h-full p-8 sm:p-12 bg-slate-50 flex flex-col justify-center space-y-8">
+                  <div>
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3">
+                      <Send size={14} />
+                      <span>CONTACT US</span>
                     </div>
-                    <div className="overflow-hidden">
-                      <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Email</p>
-                      <p className="text-sm sm:text-base font-bold text-white truncate mt-0.5 group-hover:text-blue-400 transition-colors">
-                        {settings.contact?.email || "contact@rineltech.com"}
-                      </p>
-                    </div>
-                  </a>
-
-                  {/* WhatsApp / Phone Box */}
-                  <a
-                    href={formatWaLink(settings.contact?.whatsapp_number)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-4 p-4 rounded-2xl bg-slate-800/60 border border-slate-700/80 hover:bg-slate-800 hover:border-emerald-500/50 transition-all group"
-                  >
-                    <div className="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                      <Phone size={22} />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">WhatsApp / Telephone</p>
-                      <p className="text-sm sm:text-base font-bold text-white mt-0.5 group-hover:text-emerald-400 transition-colors">
-                        +{settings.contact?.whatsapp_number || "628123456789"}
-                      </p>
-                    </div>
-                  </a>
-
-                  {/* Social Media Links */}
-                  <div className="pt-2">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Social Media</p>
-                    <div className="flex items-center gap-3">
-                      <a
-                        href={settings.contact?.linkedin_url || "https://linkedin.com/company/rineltech"}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 hover:text-white hover:border-blue-500 text-xs font-bold transition-all"
-                      >
-                        <LinkedinIcon className="text-blue-400" />
-                        <span>LinkedIn</span>
-                        <ExternalLink size={12} className="text-slate-400" />
-                      </a>
-
-                      <a
-                        href={settings.contact?.instagram_url || "https://instagram.com/rineltech"}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 hover:text-white hover:border-pink-500 text-xs font-bold transition-all"
-                      >
-                        <InstagramIcon className="text-pink-400" />
-                        <span>Instagram</span>
-                        <ExternalLink size={12} className="text-slate-400" />
-                      </a>
-                    </div>
+                    <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3">
+                      {settings.contact?.section_title || "Mari Berkolaborasi"}
+                    </h2>
+                    <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                      {settings.contact?.section_subtitle ||
+                        "Hubungi tim kami untuk mendiskusikan kebutuhan arsitektur sistem, perangkat lunak, maupun solusi digital bisnis Anda."}
+                    </p>
                   </div>
 
+                  <div className="space-y-5 pt-2">
+
+                    {/* Email Box */}
+                    <a
+                      href={`mailto:${settings.contact?.email || "contact@rineltech.com"}`}
+                      className="interactive-card flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-200 hover:border-blue-400 shadow-sm transition-all group"
+                    >
+                      <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                        <Mail size={22} />
+                      </div>
+                      <div className="overflow-hidden">
+                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Email</p>
+                        <p className="text-sm sm:text-base font-bold text-slate-900 truncate mt-0.5 group-hover:text-blue-600 transition-colors">
+                          {settings.contact?.email || "contact@rineltech.com"}
+                        </p>
+                      </div>
+                    </a>
+
+                    {/* WhatsApp / Phone Box */}
+                    <a
+                      href={formatWaLink(settings.contact?.whatsapp_number)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="interactive-card flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-400 shadow-sm transition-all group"
+                    >
+                      <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                        <Phone size={22} />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">WhatsApp / Telephone</p>
+                        <p className="text-sm sm:text-base font-bold text-slate-900 mt-0.5 group-hover:text-emerald-600 transition-colors">
+                          +{settings.contact?.whatsapp_number || "628123456789"}
+                        </p>
+                      </div>
+                    </a>
+
+                    {/* Social Media Links */}
+                    <div className="pt-2">
+                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Social Media</p>
+                      <div className="flex items-center gap-3">
+                        <a
+                          href={settings.contact?.linkedin_url || "https://linkedin.com/company/rineltech"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="interactive-btn flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-blue-500 shadow-sm text-xs font-bold active:scale-95 transition-all"
+                        >
+                          <LinkedinIcon className="text-blue-600" />
+                          <span>LinkedIn</span>
+                          <ExternalLink size={12} className="text-slate-400" />
+                        </a>
+
+                        <a
+                          href={settings.contact?.instagram_url || "https://instagram.com/rineltech"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="interactive-btn flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-pink-500 shadow-sm text-xs font-bold active:scale-95 transition-all"
+                        >
+                          <InstagramIcon className="text-pink-600" />
+                          <span>Instagram</span>
+                          <ExternalLink size={12} className="text-slate-400" />
+                        </a>
+                      </div>
+                    </div>
+
+                  </div>
                 </div>
-              </div>
+              </ScrollReveal>
 
               {/* Right Message Form */}
-              <div className="flex-1 p-8 sm:p-12 bg-slate-950/80 border-t lg:border-t-0 lg:border-l border-slate-800">
-                {contactSubmitted ? (
-                  <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
-                    <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
-                      <CheckCircle2 size={36} />
+              <ScrollReveal variant="fade-right" delay={300} reAnimate={true} className="flex-1 flex flex-col w-full">
+                <div className="h-full p-8 sm:p-12 bg-white border-t lg:border-t-0 lg:border-l border-slate-200">
+                  {contactSubmitted ? (
+                    <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-4 animate-in fade-in zoom-in-95 duration-300">
+                      <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-200 animate-bounce" style={{ animationDuration: "2s" }}>
+                        <CheckCircle2 size={36} />
+                      </div>
+                      <h3 className="text-2xl font-bold text-slate-900">Message Sent!</h3>
+                      <p className="text-sm text-slate-600 max-w-md">
+                        Thank you for contacting Rinel Tech Nusantara. Our team will respond to your message shortly.
+                      </p>
+                      <button
+                        onClick={() => setContactSubmitted(false)}
+                        className="interactive-btn px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl active:scale-95 transition-colors shadow-md"
+                      >
+                        Send Another Message
+                      </button>
                     </div>
-                    <h3 className="text-2xl font-bold text-white">Message Sent!</h3>
-                    <p className="text-sm text-slate-400 max-w-md">
-                      Thank you for contacting Rinel Tech Nusantara. Our team will respond to your message shortly.
-                    </p>
-                    <button
-                      onClick={() => setContactSubmitted(false)}
-                      className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition-colors shadow-md"
-                    >
-                      Send Another Message
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleFormSubmit} className="space-y-5">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                        Full Name
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={contactFormData.name}
-                        onChange={(e) => setContactFormData({ ...contactFormData, name: e.target.value })}
-                        placeholder="Enter your name"
-                        className="w-full px-4 py-3.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-sm text-white placeholder-slate-500 transition-all"
-                      />
-                    </div>
+                  ) : (
+                    <form onSubmit={handleFormSubmit} className="space-y-5">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                          Full Name
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          suppressHydrationWarning
+                          value={contactFormData.name}
+                          onChange={(e) => setContactFormData({ ...contactFormData, name: e.target.value })}
+                          placeholder="Enter your name"
+                          className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm text-slate-900 placeholder-slate-400 transition-all duration-300 hover:border-slate-300"
+                        />
+                      </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                        Company / Personal Email
-                      </label>
-                      <input
-                        type="email"
-                        required
-                        value={contactFormData.email}
-                        onChange={(e) => setContactFormData({ ...contactFormData, email: e.target.value })}
-                        placeholder="Enter your email address (e.g. name@domain.com)"
-                        className="w-full px-4 py-3.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-sm text-white placeholder-slate-500 transition-all"
-                      />
-                    </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                          Company / Personal Email
+                        </label>
+                        <input
+                          type="email"
+                          required
+                          suppressHydrationWarning
+                          value={contactFormData.email}
+                          onChange={(e) => setContactFormData({ ...contactFormData, email: e.target.value })}
+                          placeholder="Enter your email address (e.g. name@domain.com)"
+                          className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm text-slate-900 placeholder-slate-400 transition-all duration-300 hover:border-slate-300"
+                        />
+                      </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                        Message / Requirement Details
-                      </label>
-                      <textarea
-                        rows={4}
-                        required
-                        value={contactFormData.message}
-                        onChange={(e) => setContactFormData({ ...contactFormData, message: e.target.value })}
-                        placeholder="Describe your project or consulting needs..."
-                        className="w-full px-4 py-3.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-sm text-white placeholder-slate-500 transition-all resize-none"
-                      ></textarea>
-                    </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                          Message / Requirement Details
+                        </label>
+                        <textarea
+                          rows={4}
+                          required
+                          suppressHydrationWarning
+                          value={contactFormData.message}
+                          onChange={(e) => setContactFormData({ ...contactFormData, message: e.target.value })}
+                          placeholder="Describe your project or consulting needs..."
+                          className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm text-slate-900 placeholder-slate-400 transition-all duration-300 resize-none hover:border-slate-300"
+                        ></textarea>
+                      </div>
 
-                    <button
-                      type="submit"
-                      disabled={isSubmittingContact}
-                      className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold rounded-xl transition-all duration-300 shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 text-sm tracking-wide flex items-center justify-center gap-2 disabled:opacity-50"
-                    >
-                      {isSubmittingContact ? (
-                        <>
-                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
-                          <span>Validating & Sending...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Send Message</span>
-                          <Send size={16} />
-                        </>
-                      )}
-                    </button>
-                  </form>
-                )}
-              </div>
+                      <button
+                        type="submit"
+                        disabled={isSubmittingContact}
+                        className="interactive-btn w-full py-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold rounded-xl transition-all duration-300 shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 text-sm tracking-wide flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50 cursor-pointer"
+                      >
+                        {isSubmittingContact ? (
+                          <>
+                            <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                            <span>Validating & Sending...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Send Message</span>
+                            <Send size={16} />
+                          </>
+                        )}
+                      </button>
+                    </form>
+                  )}
+                </div>
+              </ScrollReveal>
 
             </div>
           </div>
         </section>
       )}
 
-      {/* ─── PROFESSIONAL ENTERPRISE FOOTER ─── */}
-      <footer className="relative z-10 bg-slate-950 border-t border-slate-800/80 pt-16 pb-8 px-6 lg:px-12 text-slate-400 text-sm">
-        <div className="max-w-7xl mx-auto">
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-800/80">
-
-            {/* Col 1: Brand & Description (Spans 2 cols on LG) */}
-            <div className="lg:col-span-2 space-y-4">
-              <div className="flex items-center gap-3">
-                <img
-                  src="/images/logo.jpg"
-                  alt="Rinel Tech Logo"
-                  className="w-10 h-10 rounded-xl object-cover border border-slate-700 shadow-md"
-                />
-                <div className="flex items-center tracking-tight font-black text-xl font-sans">
-                  <span className="text-[#2563EB] font-black">RINEL TECH</span>
-                  <span className="text-[#84CC16] font-black ml-2">NUSANTARA</span>
-                </div>
-              </div>
-
-              <p className="text-slate-400 text-xs sm:text-sm leading-relaxed max-w-sm">
-                Rinel Tech Nusantara is a trusted provider of digital transformation services, enterprise software developer, and cloud infrastructure architect in Indonesia.
-              </p>
-
-              <div className="flex items-center gap-3 pt-2">
-                <a
-                  href={settings.contact?.linkedin_url || "https://linkedin.com/company/rineltech"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:border-blue-500 hover:bg-blue-600/10 transition-all"
-                  aria-label="LinkedIn"
-                >
-                  <LinkedinIcon className="w-4 h-4 text-blue-400" />
-                </a>
-                <a
-                  href={settings.contact?.instagram_url || "https://instagram.com/rineltech"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:border-pink-500 hover:bg-pink-600/10 transition-all"
-                  aria-label="Instagram"
-                >
-                  <InstagramIcon className="w-4 h-4 text-pink-400" />
-                </a>
-                <a
-                  href={`mailto:${settings.contact?.email || "contact@rineltech.com"}`}
-                  className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:border-emerald-500 hover:bg-emerald-600/10 transition-all"
-                  aria-label="Email"
-                >
-                  <Mail size={16} className="text-emerald-400" />
-                </a>
-                <a
-                  href={formatWaLink(settings.contact?.whatsapp_number)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:border-green-500 hover:bg-green-600/10 transition-all"
-                  aria-label="WhatsApp"
-                >
-                  <Phone size={16} className="text-green-400" />
-                </a>
-              </div>
-            </div>
-
-            {/* Col 2: Navigasi Cepat */}
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider">Main Navigation</h4>
-              <ul className="space-y-2.5 text-xs font-medium">
-                <li><Link href="/" className="hover:text-blue-400 transition-colors">Home</Link></li>
-                <li><Link href="/blogs" className="hover:text-blue-400 transition-colors">Blogs</Link></li>
-                <li><Link href="/portfolio" className="hover:text-blue-400 transition-colors">Portfolio</Link></li>
-                <li><Link href="/clients" className="hover:text-blue-400 transition-colors">Clients & Testimonials</Link></li>
-                <li><Link href="/services" className="hover:text-blue-400 transition-colors">Services & Packages</Link></li>
-                <li><Link href="/contact" className="hover:text-blue-400 transition-colors">Contact</Link></li>
-              </ul>
-            </div>
-
-            {/* Col 3: Layanan Spesialis */}
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider">Solusi Teknologi</h4>
-              <ul className="space-y-2.5 text-xs font-medium">
-                <li><span className="hover:text-blue-400 transition-colors cursor-pointer">Software Engineering</span></li>
-                <li><span className="hover:text-blue-400 transition-colors cursor-pointer">Cloud & Infrastructure</span></li>
-                <li><span className="hover:text-blue-400 transition-colors cursor-pointer">System Integration</span></li>
-                <li><span className="hover:text-blue-400 transition-colors cursor-pointer">Cyber Security & Audit</span></li>
-                <li><span className="hover:text-blue-400 transition-colors cursor-pointer">Digital Transformation</span></li>
-              </ul>
-            </div>
-
-            {/* Col 4: Informasi Kontak */}
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider">Kontak Perusahaan</h4>
-              <div className="space-y-3 text-xs">
-                <div>
-                  <p className="text-slate-400 font-semibold">Email:</p>
-                  <a href={`mailto:${settings.contact?.email || "contact@rineltech.com"}`} className="text-slate-300 hover:text-blue-400 transition-colors font-medium">
-                    {settings.contact?.email || "contact@rineltech.com"}
-                  </a>
-                </div>
-                <div>
-                  <p className="text-slate-400 font-semibold">WhatsApp / Telephone:</p>
-                  <a href={formatWaLink(settings.contact?.whatsapp_number)} target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-emerald-400 transition-colors font-medium">
-                    +{settings.contact?.whatsapp_number || "628123456789"}
-                  </a>
-                </div>
-                <div>
-                  <p className="text-slate-400 font-semibold">Operating Hours:</p>
-                  <p className="text-slate-300 font-medium">Monday - Friday, 08:00 - 17:00 WIB</p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Bottom Copyright Bar */}
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-            <p>&copy; {new Date().getFullYear()} Rinel Tech Nusantara. All rights reserved.</p>
-            <div className="flex items-center gap-6">
-              <span className="hover:text-slate-300 transition-colors cursor-pointer">Privacy Policy</span>
-              <span className="hover:text-slate-300 transition-colors cursor-pointer">Terms & Conditions</span>
-              <span className="hover:text-slate-300 transition-colors cursor-pointer">Security Data</span>
-            </div>
-          </div>
-
-        </div>
-      </footer>
+      {/* ─── FOOTER ─── */}
+      <PublicFooter settings={settings} />
 
     </div>
   );

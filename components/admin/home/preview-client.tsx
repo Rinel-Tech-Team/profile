@@ -64,7 +64,7 @@ export function PreviewHomePageClient({
       </div>
 
       {/* Preview Frame */}
-      <div className="flex-1 overflow-y-auto p-0 bg-white custom-scrollbar">
+      <div className="relative flex-1 overflow-y-auto p-0 bg-white custom-scrollbar isolate transform-gpu">
         <HomeLandingView
           settings={activeSettings}
           projects={projects}

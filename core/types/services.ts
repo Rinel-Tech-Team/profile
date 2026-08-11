@@ -36,7 +36,8 @@ export interface ServiceFAQ {
 
 export interface ServicePackage {
   id: string;
-  service_id: string;
+  service_id: string | null;
+  service_ids?: string[];
   name: string;
   price: number;
   description: string | null;
@@ -57,6 +58,7 @@ export interface ServiceWithRelations extends Service {
 
 export interface ServicePackageWithRelations extends ServicePackage {
   service: Service | null;
+  services?: Service[];
 }
 
 export interface ServiceFAQWithRelations extends ServiceFAQ {

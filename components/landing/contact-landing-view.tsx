@@ -12,7 +12,8 @@ import {
   CheckCircle2,
   ExternalLink,
 } from "lucide-react";
-import Link from "next/link";
+import { PublicHeader } from "@/components/landing/public-header";
+import { PublicFooter } from "@/components/landing/public-footer";
 import { toast } from "sonner";
 import Swal from "sweetalert2";
 import { sendContactMessageAction } from "@/core/actions/contact";
@@ -78,113 +79,20 @@ export function ContactLandingView({
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
+    <div className="min-h-screen bg-slate-950 animate-gradient-mesh text-slate-100 font-sans selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
       
-      {/* Background Glow */}
+      {/* Background Animated Glow */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-600/15 blur-[130px]" />
-        <div className="absolute top-[40%] -right-[10%] w-[45%] h-[45%] rounded-full bg-emerald-500/10 blur-[130px]" />
+        <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full bg-gradient-to-br from-blue-600/25 to-cyan-500/15 blur-[130px] animate-float-slow" />
+        <div className="absolute top-[25%] -right-[15%] w-[50%] h-[50%] rounded-full bg-gradient-to-bl from-emerald-500/20 to-teal-600/15 blur-[140px] animate-float-medium" />
+        <div className="absolute -bottom-[10%] left-[20%] w-[45%] h-[45%] rounded-full bg-gradient-to-tr from-indigo-500/20 to-violet-600/15 blur-[130px] animate-pulse-glow" />
       </div>
 
       {/* ─── HEADER / NAVBAR ─── */}
-      <header className="sticky top-0 z-50 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/80 transition-all duration-300">
-        <div className="max-w-7xl mx-auto px-6 lg:px-12 h-20 flex items-center justify-between">
-          
-          {/* Logo & Brand Name */}
-          <Link href="/" className="flex items-center gap-3.5 group">
-            <div className="relative overflow-hidden rounded-xl p-0.5 bg-gradient-to-tr from-blue-600 to-emerald-400 shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform duration-300">
-              <img
-                src="/images/logo.jpg"
-                alt="Rinel Tech Logo"
-                className="w-10 h-10 rounded-[10px] object-cover bg-slate-900"
-              />
-            </div>
-            <div className="flex items-center tracking-tight font-black text-xl sm:text-2xl font-sans">
-              <span className="text-[#2563EB] font-black">RINEL TECH</span>
-              <span className="text-[#84CC16] font-black ml-2">NUSANTARA</span>
-            </div>
-          </Link>
-
-          {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-300">
-            <Link href="/" className="hover:text-blue-400 transition-colors py-1">
-              Home
-            </Link>
-            <Link href="/blogs" className="hover:text-blue-400 transition-colors py-1">
-              Blogs
-            </Link>
-            <Link href="/portfolio" className="hover:text-blue-400 transition-colors py-1">
-              Portfolio
-            </Link>
-            <Link href="/clients" className="hover:text-blue-400 transition-colors py-1">
-              Clients
-            </Link>
-            <Link href="/services" className="hover:text-blue-400 transition-colors py-1">
-              Services
-            </Link>
-            <Link href="/contact" className="text-blue-400 font-bold border-b-2 border-blue-500 py-1">
-              Contact
-            </Link>
-          </nav>
-
-          {/* Right Action Button */}
-          <div className="hidden md:flex items-center gap-4">
-            <Link
-              href="/contact"
-              className="relative inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] transition-all duration-300"
-            >
-              <span>Konsultasi Proyek</span>
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-
-          {/* Mobile Menu Toggle */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-slate-300 hover:text-white rounded-lg hover:bg-slate-800/60 transition-colors"
-            aria-label="Toggle Navigation"
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-
-        {/* Mobile Dropdown Menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden border-b border-slate-800 bg-slate-900/95 backdrop-blur-2xl px-6 py-5 space-y-4 animate-in slide-in-from-top-4 duration-300">
-            <Link href="/" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
-              Home
-            </Link>
-            <Link href="/blogs" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
-              Blogs
-            </Link>
-            <Link href="/portfolio" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
-              Portfolio
-            </Link>
-            <Link href="/clients" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
-              Clients
-            </Link>
-            <Link href="/services" onClick={() => setMobileMenuOpen(false)} className="block font-medium text-slate-300 hover:text-blue-400">
-              Services
-            </Link>
-            <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="block font-bold text-blue-400">
-              Contact
-            </Link>
-            <div className="pt-2">
-              <Link
-                href="/contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 text-white font-bold text-sm shadow-md"
-              >
-                <span>Konsultasi Proyek</span>
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-          </div>
-        )}
-      </header>
+      <PublicHeader activePage="contact" />
 
       {/* ─── CONTACT SECTION CONTENT ─── */}
-      <main className="relative z-10 py-16 sm:py-24">
+      <main className="relative z-10 pt-28 pb-16 sm:pt-32 sm:pb-24">
         <div className="max-w-6xl mx-auto px-6 lg:px-12">
           
           <div className="text-center mb-12 space-y-3">
@@ -368,129 +276,8 @@ export function ContactLandingView({
         </div>
       </main>
 
-      {/* ─── PROFESSIONAL ENTERPRISE FOOTER ─── */}
-      <footer className="relative z-10 bg-slate-950 border-t border-slate-800/80 pt-16 pb-8 px-6 lg:px-12 text-slate-400 text-sm">
-        <div className="max-w-7xl mx-auto">
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-800/80">
-            
-            {/* Col 1: Brand */}
-            <div className="lg:col-span-2 space-y-4">
-              <div className="flex items-center gap-3">
-                <img
-                  src="/images/logo.jpg"
-                  alt="Rinel Tech Logo"
-                  className="w-10 h-10 rounded-xl object-cover border border-slate-700 shadow-md"
-                />
-                <div className="flex items-center tracking-tight font-black text-xl font-sans">
-                  <span className="text-[#2563EB] font-black">RINEL TECH</span>
-                  <span className="text-[#84CC16] font-black ml-2">NUSANTARA</span>
-                </div>
-              </div>
-
-              <p className="text-slate-400 text-xs sm:text-sm leading-relaxed max-w-sm">
-                Rinel Tech Nusantara adalah penyedia layanan transformasi digital, pengembang perangkat lunak enterprise, dan arsitek infrastruktur cloud terpercaya di Indonesia.
-              </p>
-
-              <div className="flex items-center gap-3 pt-2">
-                <a
-                  href={settings.contact?.linkedin_url || "https://linkedin.com/company/rineltech"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:border-blue-500 hover:bg-blue-600/10 transition-all"
-                  aria-label="LinkedIn"
-                >
-                  <LinkedinIcon className="w-4 h-4 text-blue-400" />
-                </a>
-                <a
-                  href={settings.contact?.instagram_url || "https://instagram.com/rineltech"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:border-pink-500 hover:bg-pink-600/10 transition-all"
-                  aria-label="Instagram"
-                >
-                  <InstagramIcon className="w-4 h-4 text-pink-400" />
-                </a>
-                <a
-                  href={`mailto:${settings.contact?.email || "contact@rineltech.com"}`}
-                  className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:border-emerald-500 hover:bg-emerald-600/10 transition-all"
-                  aria-label="Email"
-                >
-                  <Mail size={16} className="text-emerald-400" />
-                </a>
-                <a
-                  href={formatWaLink(settings.contact?.whatsapp_number)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:border-green-500 hover:bg-green-600/10 transition-all"
-                  aria-label="WhatsApp"
-                >
-                  <Phone size={16} className="text-green-400" />
-                </a>
-              </div>
-            </div>
-
-            {/* Col 2: Navigasi Cepat */}
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider">Navigasi Utama</h4>
-              <ul className="space-y-2.5 text-xs font-medium">
-                <li><Link href="/" className="hover:text-blue-400 transition-colors">Beranda</Link></li>
-                <li><Link href="/blogs" className="hover:text-blue-400 transition-colors">Blogs</Link></li>
-                <li><Link href="/portfolio" className="hover:text-blue-400 transition-colors">Portofolio Proyek</Link></li>
-                <li><Link href="/clients" className="hover:text-blue-400 transition-colors">Klien & Testimoni</Link></li>
-                <li><Link href="/services" className="hover:text-blue-400 transition-colors">Layanan & Paket</Link></li>
-                <li><Link href="/contact" className="hover:text-blue-400 transition-colors">Hubungi Kami</Link></li>
-              </ul>
-            </div>
-
-            {/* Col 3: Solusi Teknologi */}
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider">Solusi Teknologi</h4>
-              <ul className="space-y-2.5 text-xs font-medium">
-                <li><span className="hover:text-blue-400 transition-colors cursor-pointer">Software Engineering</span></li>
-                <li><span className="hover:text-blue-400 transition-colors cursor-pointer">Cloud & Infrastructure</span></li>
-                <li><span className="hover:text-blue-400 transition-colors cursor-pointer">System Integration</span></li>
-                <li><span className="hover:text-blue-400 transition-colors cursor-pointer">Cyber Security & Audit</span></li>
-                <li><span className="hover:text-blue-400 transition-colors cursor-pointer">Digital Transformation</span></li>
-              </ul>
-            </div>
-
-            {/* Col 4: Informasi Kontak */}
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider">Kontak Perusahaan</h4>
-              <div className="space-y-3 text-xs">
-                <div>
-                  <p className="text-slate-400 font-semibold">Email:</p>
-                  <a href={`mailto:${settings.contact?.email || "contact@rineltech.com"}`} className="text-slate-300 hover:text-blue-400 transition-colors font-medium">
-                    {settings.contact?.email || "contact@rineltech.com"}
-                  </a>
-                </div>
-                <div>
-                  <p className="text-slate-400 font-semibold">WhatsApp / Telepon:</p>
-                  <a href={formatWaLink(settings.contact?.whatsapp_number)} target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-emerald-400 transition-colors font-medium">
-                    +{settings.contact?.whatsapp_number || "628123456789"}
-                  </a>
-                </div>
-                <div>
-                  <p className="text-slate-400 font-semibold">Jam Operasional:</p>
-                  <p className="text-slate-300 font-medium">Senin - Jumat, 08:00 - 17:00 WIB</p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Bottom Copyright Bar */}
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-            <p>&copy; {new Date().getFullYear()} Rinel Tech Nusantara. All rights reserved.</p>
-            <div className="flex items-center gap-6">
-              <span className="hover:text-slate-300 transition-colors cursor-pointer">Kebijakan Privasi</span>
-              <span className="hover:text-slate-300 transition-colors cursor-pointer">Syarat & Ketentuan</span>
-            </div>
-          </div>
-
-        </div>
-      </footer>
+      {/* ─── FOOTER ─── */}
+      <PublicFooter settings={settings} />
 
     </div>
   );

@@ -158,6 +158,18 @@ export function HeroSettingsClient({ initialSettings }: { initialSettings: HomeS
             />
             <p className="text-xs text-gray-500 mt-1">Masukkan URL gambar (misal: /images/gambar.jpg atau URL external)</p>
           </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Video / GIF Background URL</label>
+            <input
+              name="background_video_url"
+              value={localHero.background_video_url || ""}
+              onChange={handleChange}
+              placeholder="e.g. /video/bg-mesh.mp4 or /images/mesh.gif"
+              className="w-full rounded-lg border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500 outline-none border text-gray-500"
+            />
+            <p className="text-xs text-gray-500 mt-1">Masukkan URL video (MP4) atau animasi GIF untuk background Hero Section.</p>
+          </div>
         </div>
       </div>
     </div>

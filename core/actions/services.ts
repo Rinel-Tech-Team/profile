@@ -250,54 +250,109 @@ export async function deleteServiceAction(id: string): Promise<ActionState> {
 
 export async function getServicePackages(): Promise<ServicePackageWithRelations[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const { data: rawPackages, error } = await supabase
     .from("service_packages")
     .select(`
       *,
       service:services(*)
     `)
     .order("sort_order", { ascending: true });
-  return error ? [] : (data ?? []);
+
+  if (error || !rawPackages) return [];
+
+  const { data: allServices } = await supabase.from("services").select("*");
+  const serviceMap = new Map((allServices || []).map((s) => [s.id, s]));
+
+  return rawPackages.map((pkg) => {
+    let serviceIds: string[] = [];
+    let cleanDescription = pkg.description || null;
+
+    if (pkg.service_ids && Array.isArray(pkg.service_ids) && pkg.service_ids.length > 0) {
+      serviceIds = pkg.service_ids;
+    } else if (pkg.description && pkg.description.includes("__SERVICE_IDS__:")) {
+      const match = pkg.description.match(/__SERVICE_IDS__:(.*)$/);
+      if (match) {
+        try {
+          serviceIds = JSON.parse(match[1]);
+          cleanDescription = pkg.description.replace(/\n?__SERVICE_IDS__:.*$/, "").trim() || null;
+        } catch {
+          // ignore parse error
+        }
+      }
+    }
+
+    if (serviceIds.length === 0 && pkg.service_id) {
+      serviceIds = [pkg.service_id];
+    }
+
+    const pkgServices = serviceIds.map((id) => serviceMap.get(id)).filter(Boolean) as Service[];
+    const primaryService = pkgServices[0] || (pkg.service_id ? serviceMap.get(pkg.service_id) : null) || null;
+
+    return {
+      ...pkg,
+      description: cleanDescription,
+      service_id: pkg.service_id || (serviceIds[0] ?? null),
+      service_ids: serviceIds,
+      services: pkgServices,
+      service: primaryService,
+    } as ServicePackageWithRelations;
+  });
 }
 
 export async function getPublicServicePackages(): Promise<ServicePackageWithRelations[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("service_packages")
-    .select(`
-      *,
-      service:services(*)
-    `)
-    .neq("is_public", false)
-    .order("sort_order", { ascending: true });
-  return error ? [] : (data ?? []);
+  const allPackages = await getServicePackages();
+  return allPackages.filter((p) => p.is_public !== false);
 }
 
 export async function createServicePackageAction(_prevState: ActionState, formData: FormData): Promise<ActionState> {
-  const service_id = formData.get("service_id") as string;
+  const service_ids = formData.getAll("service_ids") as string[];
   const name = (formData.get("name") as string)?.trim();
   const price = parseFloat(formData.get("price") as string) || 0;
-  const description = (formData.get("description") as string)?.trim() || null;
+  const rawDescription = (formData.get("description") as string)?.trim() || null;
   const is_popular = formData.get("is_popular") === "true";
   const is_public = formData.get("is_public") !== "false";
   const sort_order = parseInt(formData.get("sort_order") as string) || 0;
   const features = formData.getAll("features") as string[];
 
-  if (!service_id || !name) return { error: "Data wajib diisi." };
+  if (service_ids.length === 0 || !name) return { error: "Pilih minimal 1 layanan dan isi nama paket." };
 
+  const primaryServiceId = service_ids[0] || null;
   const supabase = await createClient();
-  const { error } = await supabase.from("service_packages").insert({
-    service_id,
+
+  const { error: insertErr } = await supabase.from("service_packages").insert({
+    service_id: primaryServiceId,
+    service_ids,
     name,
     price,
-    description,
+    description: rawDescription,
     is_popular,
     is_public,
     sort_order,
     features,
   });
 
-  if (error) return { error: "Gagal menambahkan paket." };
+  if (insertErr) {
+    if (insertErr.code === "PGRST204") {
+      const fallbackDesc = rawDescription
+        ? `${rawDescription}\n__SERVICE_IDS__:${JSON.stringify(service_ids)}`
+        : `__SERVICE_IDS__:${JSON.stringify(service_ids)}`;
+
+      const { error: fallbackErr } = await supabase.from("service_packages").insert({
+        service_id: primaryServiceId,
+        name,
+        price,
+        description: fallbackDesc,
+        is_popular,
+        is_public,
+        sort_order,
+        features,
+      });
+
+      if (fallbackErr) return { error: `Gagal menambahkan paket: ${fallbackErr.message}` };
+    } else {
+      return { error: `Gagal menambahkan paket: ${insertErr.message}` };
+    }
+  }
 
   revalidatePath("/admin/services/packages");
   revalidatePath("/admin/home/preview");
@@ -307,25 +362,28 @@ export async function createServicePackageAction(_prevState: ActionState, formDa
 
 export async function updateServicePackageAction(_prevState: ActionState, formData: FormData): Promise<ActionState> {
   const id = formData.get("id") as string;
-  const service_id = formData.get("service_id") as string;
+  const service_ids = formData.getAll("service_ids") as string[];
   const name = (formData.get("name") as string)?.trim();
   const price = parseFloat(formData.get("price") as string) || 0;
-  const description = (formData.get("description") as string)?.trim() || null;
+  const rawDescription = (formData.get("description") as string)?.trim() || null;
   const is_popular = formData.get("is_popular") === "true";
   const is_public = formData.get("is_public") !== "false";
   const sort_order = parseInt(formData.get("sort_order") as string) || 0;
   const features = formData.getAll("features") as string[];
 
-  if (!id || !service_id || !name) return { error: "Data wajib diisi." };
+  if (!id || service_ids.length === 0 || !name) return { error: "Pilih minimal 1 layanan dan isi nama paket." };
 
+  const primaryServiceId = service_ids[0] || null;
   const supabase = await createClient();
-  const { error } = await supabase
+
+  const { error: updateErr } = await supabase
     .from("service_packages")
     .update({
-      service_id,
+      service_id: primaryServiceId,
+      service_ids,
       name,
       price,
-      description,
+      description: rawDescription,
       is_popular,
       is_public,
       sort_order,
@@ -334,7 +392,32 @@ export async function updateServicePackageAction(_prevState: ActionState, formDa
     })
     .eq("id", id);
 
-  if (error) return { error: "Gagal memperbarui paket." };
+  if (updateErr) {
+    if (updateErr.code === "PGRST204") {
+      const fallbackDesc = rawDescription
+        ? `${rawDescription}\n__SERVICE_IDS__:${JSON.stringify(service_ids)}`
+        : `__SERVICE_IDS__:${JSON.stringify(service_ids)}`;
+
+      const { error: fallbackErr } = await supabase
+        .from("service_packages")
+        .update({
+          service_id: primaryServiceId,
+          name,
+          price,
+          description: fallbackDesc,
+          is_popular,
+          is_public,
+          sort_order,
+          features,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", id);
+
+      if (fallbackErr) return { error: `Gagal memperbarui paket: ${fallbackErr.message}` };
+    } else {
+      return { error: `Gagal memperbarui paket: ${updateErr.message}` };
+    }
+  }
 
   revalidatePath("/admin/services/packages");
   revalidatePath("/admin/home/preview");

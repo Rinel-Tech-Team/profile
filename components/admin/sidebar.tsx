@@ -302,7 +302,7 @@ export function AdminSidebar({ isOpen, onClose }: SidebarProps) {
             className="flex items-center gap-2.5"
           >
             <img
-              src="/images/logo.jpg"
+              src="/images/logo-2.png"
               alt="Rinel Tech Logo"
               className="h-9 w-9 rounded-lg object-cover border border-gray-200"
             />

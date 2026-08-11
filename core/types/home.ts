@@ -8,6 +8,7 @@ export type HeroSettings = {
   cta_text: string;
   cta_link: string;
   background_url: string;
+  background_video_url?: string;
   status: SectionStatus;
 };
 

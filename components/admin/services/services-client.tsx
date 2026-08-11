@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useTransition, useMemo } from "react";
-import { Plus, Search, Edit2, Trash2, X, Wrench, Eye, EyeOff, FolderKanban } from "lucide-react";
+import { useState, useTransition, useMemo, useEffect } from "react";
+import { Plus, Search, Edit2, Trash2, X, Wrench, Eye, EyeOff, FolderKanban, ZoomIn, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { useServicesStore } from "@/stores/services-store";
 import type { ServiceWithRelations, ServiceCategory } from "@/core/types/services";
@@ -20,6 +20,21 @@ export default function ServicesClient({ initialServices, categories }: Props) {
   const [iconPreview, setIconPreview] = useState<string | null>(null);
   const [featuresList, setFeaturesList] = useState<string[]>([""]);
   const [priceStr, setPriceStr] = useState<string>("");
+  const [previewImage, setPreviewImage] = useState<{ url: string; title: string; subtitle?: string } | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPreviewImage(null);
+      }
+    };
+    if (previewImage) {
+      window.addEventListener("keydown", handleKeyDown);
+    }
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [previewImage]);
 
   const filteredServices = useMemo(() => {
     return initialServices.filter((srv) =>
@@ -169,9 +184,28 @@ export default function ServicesClient({ initialServices, categories }: Props) {
                 <tr key={srv.id} className="hover:bg-gray-50/50 transition-colors">
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-4">
-                      <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 overflow-hidden p-1">
+                      <div
+                        onClick={() => {
+                          if (srv.icon_url) {
+                            setPreviewImage({
+                              url: srv.icon_url,
+                              title: srv.name,
+                              subtitle: srv.category?.name,
+                            });
+                          }
+                        }}
+                        className={`relative group flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 overflow-hidden p-1 transition-all duration-200 ${
+                          srv.icon_url ? "cursor-pointer hover:border-brand-500 hover:shadow-md hover:ring-2 hover:ring-brand-500/20" : ""
+                        }`}
+                        title={srv.icon_url ? "Klik untuk melihat preview gambar" : undefined}
+                      >
                         {srv.icon_url ? (
-                          <img src={srv.icon_url} alt={srv.name} className="h-full w-full object-contain" />
+                          <>
+                            <img src={srv.icon_url} alt={srv.name} className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-110" />
+                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center rounded-lg">
+                              <ZoomIn size={16} className="text-white drop-shadow-md" />
+                            </div>
+                          </>
                         ) : (
                           <Wrench size={20} className="text-gray-400" />
                         )}
@@ -358,9 +392,27 @@ export default function ServicesClient({ initialServices, categories }: Props) {
               <div>
                 <label className="block text-sm font-medium text-gray-900 mb-1">Icon / Ilustrasi Layanan</label>
                 <div className="flex items-center gap-4">
-                  <div className="h-16 w-16 flex-shrink-0 rounded-lg border border-gray-200 bg-gray-50 flex items-center justify-center p-2 overflow-hidden">
+                  <div
+                    onClick={() => {
+                      if (iconPreview) {
+                        setPreviewImage({
+                          url: iconPreview,
+                          title: editingService ? editingService.name : "Preview Icon Layanan",
+                        });
+                      }
+                    }}
+                    className={`relative group h-16 w-16 flex-shrink-0 rounded-lg border border-gray-200 bg-gray-50 flex items-center justify-center p-2 overflow-hidden transition-all ${
+                      iconPreview ? "cursor-pointer hover:border-brand-500 hover:shadow-md hover:ring-2 hover:ring-brand-500/20" : ""
+                    }`}
+                    title={iconPreview ? "Klik untuk melihat preview gambar" : undefined}
+                  >
                     {iconPreview ? (
-                      <img src={iconPreview} alt="Icon preview" className="h-full w-full object-contain" />
+                      <>
+                        <img src={iconPreview} alt="Icon preview" className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105" />
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center rounded-lg">
+                          <ZoomIn size={18} className="text-white drop-shadow-md" />
+                        </div>
+                      </>
                     ) : (
                       <Wrench size={24} className="text-gray-300" />
                     )}
@@ -404,6 +456,77 @@ export default function ServicesClient({ initialServices, categories }: Props) {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Modal Preview Gambar */}
+      {previewImage && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={() => setPreviewImage(null)}
+        >
+          <div
+            className="relative max-w-3xl w-full max-h-[90vh] bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header Modal */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-800 bg-gray-950/60">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-brand-500/20 text-brand-400">
+                  <ZoomIn size={18} />
+                </div>
+                <div>
+                  <h4 className="text-base font-bold text-white tracking-wide">{previewImage.title}</h4>
+                  {previewImage.subtitle && (
+                    <span className="text-xs text-brand-300 bg-brand-500/20 px-2.5 py-0.5 rounded-full mt-0.5 inline-block font-medium border border-brand-500/30">
+                      {previewImage.subtitle}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <button
+                onClick={() => setPreviewImage(null)}
+                className="rounded-full p-2 text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
+                title="Tutup (Esc)"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Body Modal (Gambar) */}
+            <div className="relative flex-1 p-8 flex items-center justify-center bg-gray-950/80 overflow-hidden min-h-[250px] max-h-[65vh]">
+              {/* Pattern latar belakang transparan */}
+              <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
+
+              <img
+                src={previewImage.url}
+                alt={previewImage.title}
+                className="relative max-h-[60vh] max-w-full object-contain rounded-xl shadow-2xl transition-all duration-300 hover:scale-[1.02]"
+              />
+            </div>
+
+            {/* Footer Modal */}
+            <div className="flex items-center justify-between px-6 py-4 border-t border-gray-800 bg-gray-950/60">
+              <span className="text-xs text-gray-400">
+                Klik di luar atau tekan <kbd className="px-1.5 py-0.5 text-[10px] bg-gray-800 rounded border border-gray-700 text-gray-300">Esc</kbd> untuk menutup
+              </span>
+              <div className="flex items-center gap-3">
+                <a
+                  href={previewImage.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium text-gray-200 bg-gray-800 hover:bg-gray-700 border border-gray-700 transition-colors"
+                >
+                  <ExternalLink size={14} /> Buka Tab Baru
+                </a>
+                <button
+                  onClick={() => setPreviewImage(null)}
+                  className="px-4 py-1.5 text-xs font-medium text-white bg-brand-500 hover:bg-brand-600 rounded-lg shadow-sm transition-colors"
+                >
+                  Tutup
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

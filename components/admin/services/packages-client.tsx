@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition, useMemo } from "react";
-import { Plus, Search, Edit2, Trash2, X, Tag } from "lucide-react";
+import { Plus, Search, Edit2, Trash2, X, Tag, Check } from "lucide-react";
 import { toast } from "sonner";
 import { useServicesStore } from "@/stores/services-store";
 import type { ServicePackageWithRelations, Service } from "@/core/types/services";
@@ -19,12 +19,17 @@ export default function PackagesClient({ initialPackages, services }: Props) {
   const [isPending, startTransition] = useTransition();
   const [featuresList, setFeaturesList] = useState<string[]>([""]);
   const [priceStr, setPriceStr] = useState<string>("");
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
 
   const filteredPackages = useMemo(() => {
-    return initialPackages.filter((pkg) =>
-      pkg.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (pkg.service?.name.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
+    return initialPackages.filter((pkg) => {
+      const search = searchTerm.toLowerCase();
+      const nameMatch = pkg.name.toLowerCase().includes(search);
+      const serviceMatch =
+        pkg.services?.some((srv) => srv.name.toLowerCase().includes(search)) ||
+        pkg.service?.name.toLowerCase().includes(search);
+      return nameMatch || serviceMatch;
+    });
   }, [initialPackages, searchTerm]);
 
   const handleOpenModal = (pkg?: ServicePackageWithRelations) => {
@@ -32,10 +37,19 @@ export default function PackagesClient({ initialPackages, services }: Props) {
       setEditingPackage(pkg);
       setFeaturesList(pkg.features?.length ? pkg.features : [""]);
       setPriceStr(pkg.price.toString());
+      const initialIds = pkg.services?.length
+        ? pkg.services.map((s) => s.id)
+        : pkg.service_ids?.length
+        ? pkg.service_ids
+        : pkg.service_id
+        ? [pkg.service_id]
+        : [];
+      setSelectedServiceIds(initialIds);
     } else {
       setEditingPackage(null);
       setFeaturesList([""]);
       setPriceStr("");
+      setSelectedServiceIds([]);
     }
     setIsModalOpen(true);
   };
@@ -46,6 +60,7 @@ export default function PackagesClient({ initialPackages, services }: Props) {
       setEditingPackage(null);
       setFeaturesList([""]);
       setPriceStr("");
+      setSelectedServiceIds([]);
     }, 200);
   };
 
@@ -68,13 +83,23 @@ export default function PackagesClient({ initialPackages, services }: Props) {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (selectedServiceIds.length === 0) {
+      toast.error("Pilih minimal satu layanan untuk paket ini.");
+      return;
+    }
+
     const formData = new FormData(e.currentTarget);
     if (editingPackage) formData.append("id", editingPackage.id);
 
+    // Append all selected service_ids
+    formData.delete("service_ids");
+    selectedServiceIds.forEach((id) => formData.append("service_ids", id));
+
     // Filter features
-    const validFeatures = featuresList.filter(f => f.trim() !== "");
+    const validFeatures = featuresList.filter((f) => f.trim() !== "");
     formData.delete("features");
-    validFeatures.forEach(f => formData.append("features", f));
+    validFeatures.forEach((f) => formData.append("features", f));
 
     startTransition(async () => {
       const action = editingPackage ? updateServicePackageAction : createServicePackageAction;
@@ -116,7 +141,7 @@ export default function PackagesClient({ initialPackages, services }: Props) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Packages / Pricing</h1>
-          <p className="text-sm text-gray-500 mt-1">Kelola paket harga (Standard, Advanced, dll) untuk setiap layanan.</p>
+          <p className="text-sm text-gray-500 mt-1">Kelola paket harga (Standard, Advanced, dll) yang mencakup satu atau beberapa layanan.</p>
         </div>
         <button
           onClick={() => handleOpenModal()}
@@ -146,7 +171,7 @@ export default function PackagesClient({ initialPackages, services }: Props) {
             <thead className="bg-gray-50 text-xs uppercase text-gray-500 border-b border-gray-100">
               <tr>
                 <th className="px-5 py-4 font-medium">Nama Paket</th>
-                <th className="px-5 py-4 font-medium">Layanan</th>
+                <th className="px-5 py-4 font-medium">Layanan Terkait</th>
                 <th className="px-5 py-4 font-medium">Harga</th>
                 <th className="px-5 py-4 font-medium">Status</th>
                 <th className="px-5 py-4 font-medium text-right">Aksi</th>
@@ -165,7 +190,24 @@ export default function PackagesClient({ initialPackages, services }: Props) {
                     </div>
                   </td>
                   <td className="px-5 py-4">
-                    {pkg.service?.name || <span className="text-gray-400 italic">Unknown</span>}
+                    <div className="flex flex-wrap gap-1.5 max-w-xs">
+                      {pkg.services && pkg.services.length > 0 ? (
+                        pkg.services.map((srv) => (
+                          <span
+                            key={srv.id}
+                            className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 border border-blue-100"
+                          >
+                            {srv.name}
+                          </span>
+                        ))
+                      ) : pkg.service ? (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 border border-blue-100">
+                          {pkg.service.name}
+                        </span>
+                      ) : (
+                        <span className="text-gray-400 italic">Semua Layanan</span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-5 py-4 font-medium text-gray-900">
                     Rp {pkg.price.toLocaleString('id-ID')}
@@ -226,31 +268,69 @@ export default function PackagesClient({ initialPackages, services }: Props) {
             </div>
 
             <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-sm font-medium text-gray-900 mb-1">Nama Paket <span className="text-red-500">*</span></label>
-                  <input
-                    type="text"
-                    name="name"
-                    defaultValue={editingPackage?.name || ""}
-                    required
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
-                    placeholder="Contoh: Standard"
-                  />
+              <div>
+                <label className="block text-sm font-medium text-gray-900 mb-1">Nama Paket <span className="text-red-500">*</span></label>
+                <input
+                  type="text"
+                  name="name"
+                  defaultValue={editingPackage?.name || ""}
+                  required
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                  placeholder="Contoh: Standard Digital"
+                />
+              </div>
+
+              {/* Multi-Select Layanan */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-sm font-medium text-gray-900">
+                    Layanan Terkait <span className="text-red-500">*</span>
+                  </label>
+                  <span className="text-xs font-semibold text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-full border border-brand-200">
+                    {selectedServiceIds.length} Layanan Dipilih
+                  </span>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-900 mb-1">Layanan <span className="text-red-500">*</span></label>
-                  <select
-                    name="service_id"
-                    defaultValue={editingPackage?.service_id || ""}
-                    required
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
-                  >
-                    <option value="">-- Pilih Layanan --</option>
-                    {services.map(srv => (
-                      <option key={srv.id} value={srv.id}>{srv.name}</option>
-                    ))}
-                  </select>
+                <p className="text-xs text-gray-500 mb-2.5">
+                  Pilih satu atau beberapa layanan yang mencakup paket ini (Multi-Select).
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-48 overflow-y-auto p-3 border border-gray-200 rounded-xl bg-gray-50/50">
+                  {services.map((srv) => {
+                    const isSelected = selectedServiceIds.includes(srv.id);
+                    return (
+                      <label
+                        key={srv.id}
+                        className={`flex items-center gap-3 p-2.5 rounded-lg border transition-all cursor-pointer select-none ${
+                          isSelected
+                            ? "bg-brand-50/90 border-brand-500 text-brand-900 shadow-sm ring-1 ring-brand-500/30"
+                            : "bg-white border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          value={srv.id}
+                          checked={isSelected}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedServiceIds([...selectedServiceIds, srv.id]);
+                            } else {
+                              setSelectedServiceIds(selectedServiceIds.filter((id) => id !== srv.id));
+                            }
+                          }}
+                          className="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-semibold truncate">{srv.name}</p>
+                        </div>
+                        {isSelected && <Check size={14} className="text-brand-600 shrink-0" />}
+                      </label>
+                    );
+                  })}
+                  {services.length === 0 && (
+                    <p className="text-xs text-gray-500 italic col-span-2 py-2 text-center">
+                      Belum ada data layanan. Silakan tambah layanan di submenu "All Services" terlebih dahulu.
+                    </p>
+                  )}
                 </div>
               </div>
 
