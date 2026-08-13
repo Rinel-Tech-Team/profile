@@ -406,3 +406,215 @@ export async function uploadBlogImage(formData: FormData): Promise<{ url?: strin
     return { error: "Terjadi kesalahan server." };
   }
 }
+
+// ═══════════════════════════════════════════════════════
+// PUBLIC ACTIONS
+// ═══════════════════════════════════════════════════════
+
+export async function getPublicBlogPosts(): Promise<BlogPostWithRelations[]> {
+  const supabase = await createClient();
+
+  const { data: posts, error } = await supabase
+    .from("blog_posts")
+    .select("*")
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Failed to fetch public blog posts:", error);
+    return [];
+  }
+
+  const postsWithRelations = await Promise.all(
+    (posts ?? []).map(async (post) => {
+      const { data: tagJunctions } = await supabase
+        .from("blog_post_tags")
+        .select("tag_id")
+        .eq("post_id", post.id);
+
+      let tags: BlogTag[] = [];
+      if (tagJunctions && tagJunctions.length > 0) {
+        const tagIds = tagJunctions.map((j) => j.tag_id);
+        const { data: tagsData } = await supabase
+          .from("blog_tags")
+          .select("*")
+          .in("id", tagIds);
+        tags = tagsData ?? [];
+      }
+
+      const { data: catJunctions } = await supabase
+        .from("blog_post_categories")
+        .select("category_id")
+        .eq("post_id", post.id);
+
+      let categories: BlogCategory[] = [];
+      if (catJunctions && catJunctions.length > 0) {
+        const catIds = catJunctions.map((j) => j.category_id);
+        const { data: catsData } = await supabase
+          .from("blog_categories")
+          .select("*")
+          .in("id", catIds);
+        categories = catsData ?? [];
+      }
+
+      return {
+        ...post,
+        tags,
+        categories,
+      } as BlogPostWithRelations;
+    })
+  );
+
+  return postsWithRelations;
+}
+
+export async function getBlogPostBySlug(slug: string): Promise<BlogPostWithRelations | null> {
+  if (!slug) return null;
+  const supabase = await createClient();
+
+  const { data: post, error } = await supabase
+    .from("blog_posts")
+    .select("*")
+    .eq("slug", slug)
+    .single();
+
+  if (error || !post) return null;
+
+  const { data: tagJunctions } = await supabase
+    .from("blog_post_tags")
+    .select("tag_id")
+    .eq("post_id", post.id);
+
+  let tags: BlogTag[] = [];
+  if (tagJunctions && tagJunctions.length > 0) {
+    const tagIds = tagJunctions.map((j) => j.tag_id);
+    const { data: tagsData } = await supabase
+      .from("blog_tags")
+      .select("*")
+      .in("id", tagIds);
+    tags = tagsData ?? [];
+  }
+
+  const { data: catJunctions } = await supabase
+    .from("blog_post_categories")
+    .select("category_id")
+    .eq("post_id", post.id);
+
+  let categories: BlogCategory[] = [];
+  if (catJunctions && catJunctions.length > 0) {
+    const catIds = catJunctions.map((j) => j.category_id);
+    const { data: catsData } = await supabase
+      .from("blog_categories")
+      .select("*")
+      .in("id", catIds);
+    categories = catsData ?? [];
+  }
+
+  return {
+    ...post,
+    tags,
+    categories,
+  } as BlogPostWithRelations;
+}
+
+export async function incrementBlogPostViews(id: string): Promise<void> {
+  if (!id) return;
+  const supabase = await createClient();
+  const { data: post } = await supabase.from("blog_posts").select("view_count").eq("id", id).single();
+  if (post) {
+    await supabase.from("blog_posts").update({ view_count: (post.view_count || 0) + 1 }).eq("id", id);
+  }
+}
+
+export async function getRelatedBlogPosts(
+  currentPostId: string,
+  categoryIds: string[] = [],
+  limit: number = 3
+): Promise<BlogPostWithRelations[]> {
+  const supabase = await createClient();
+
+  let postIds: string[] = [];
+
+  if (categoryIds.length > 0) {
+    const { data: matchingCats } = await supabase
+      .from("blog_post_categories")
+      .select("post_id")
+      .in("category_id", categoryIds)
+      .neq("post_id", currentPostId);
+
+    if (matchingCats && matchingCats.length > 0) {
+      postIds = Array.from(new Set(matchingCats.map((m) => m.post_id)));
+    }
+  }
+
+  let query = supabase
+    .from("blog_posts")
+    .select("*")
+    .eq("status", "published")
+    .neq("id", currentPostId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (postIds.length > 0) {
+    query = query.in("id", postIds);
+  }
+
+  const { data: posts } = await query;
+  let finalPosts = posts ?? [];
+
+  if (finalPosts.length < limit) {
+    const existingIds = [currentPostId, ...finalPosts.map((p) => p.id)];
+    const { data: fallbackPosts } = await supabase
+      .from("blog_posts")
+      .select("*")
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .limit(limit * 2);
+
+    if (fallbackPosts) {
+      const filteredFallback = fallbackPosts.filter(p => !existingIds.includes(p.id));
+      finalPosts = [...finalPosts, ...filteredFallback].slice(0, limit);
+    }
+  }
+
+  return Promise.all(
+    finalPosts.slice(0, limit).map(async (post) => {
+      const { data: tagJunctions } = await supabase
+        .from("blog_post_tags")
+        .select("tag_id")
+        .eq("post_id", post.id);
+
+      let tags: BlogTag[] = [];
+      if (tagJunctions && tagJunctions.length > 0) {
+        const tagIds = tagJunctions.map((j) => j.tag_id);
+        const { data: tagsData } = await supabase
+          .from("blog_tags")
+          .select("*")
+          .in("id", tagIds);
+        tags = tagsData ?? [];
+      }
+
+      const { data: catJunctions } = await supabase
+        .from("blog_post_categories")
+        .select("category_id")
+        .eq("post_id", post.id);
+
+      let categories: BlogCategory[] = [];
+      if (catJunctions && catJunctions.length > 0) {
+        const catIds = catJunctions.map((j) => j.category_id);
+        const { data: catsData } = await supabase
+          .from("blog_categories")
+          .select("*")
+          .in("id", catIds);
+        categories = catsData ?? [];
+      }
+
+      return {
+        ...post,
+        tags,
+        categories,
+      } as BlogPostWithRelations;
+    })
+  );
+}
+

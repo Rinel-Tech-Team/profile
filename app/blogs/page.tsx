@@ -1,38 +1,55 @@
-import { getHomeSettings } from "@/core/actions/home";
+import React from "react";
 import type { Metadata } from "next";
+import { getHomeSettings } from "@/core/actions/home";
+import { getPublicBlogPosts, getBlogCategories, getBlogTags } from "@/core/actions/blog";
 import { PublicHeader } from "@/components/landing/public-header";
 import { PublicFooter } from "@/components/landing/public-footer";
+import { PublicBlogClient } from "@/components/landing/blog/public-blog-client";
 
 export const metadata: Metadata = {
-  title: "Blogs | Rinel Tech Nusantara",
-  description: "Artikel, wawasan, dan pembaruan teknologi terkini dari Rinel Tech Nusantara.",
+  title: "Blogs & Insights | Rinel Tech Nusantara",
+  description: "Dapatkan wawasan teknologi terbaru, artikel pengembangan perangkat lunak, studi kasus arsitektur cloud, dan tren transformasi digital dari tim ahli Rinel Tech Nusantara.",
+  keywords: [
+    "Blog Teknologi",
+    "Rinel Tech Nusantara",
+    "Software Engineering",
+    "Web Development Indonesia",
+    "Cloud & DevOps",
+    "Transformasi Digital",
+    "IT Consultant"
+  ],
+  openGraph: {
+    title: "Blogs & Insights | Rinel Tech Nusantara",
+    description: "Artikel wawasan teknologi dan tren transformasi digital terbaru dari tim ahli Rinel Tech Nusantara.",
+    type: "website",
+    siteName: "Rinel Tech Nusantara",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Blogs & Insights | Rinel Tech Nusantara",
+    description: "Artikel wawasan teknologi dan tren transformasi digital terbaru dari tim ahli Rinel Tech Nusantara.",
+  },
 };
 
 export default async function BlogsPublicPage() {
-  const settings = await getHomeSettings("published");
+  const [settings, posts, categories, tags] = await Promise.all([
+    getHomeSettings("published"),
+    getPublicBlogPosts(),
+    getBlogCategories(),
+    getBlogTags(),
+  ]);
 
   return (
-    <div className="min-h-screen bg-slate-950 animate-gradient-mesh text-slate-100 font-sans relative overflow-x-hidden flex flex-col justify-between">
-      {/* Background Animated Glow */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full bg-gradient-to-br from-blue-600/25 to-cyan-500/15 blur-[130px] animate-float-slow" />
-        <div className="absolute top-[25%] -right-[15%] w-[50%] h-[50%] rounded-full bg-gradient-to-bl from-emerald-500/20 to-teal-600/15 blur-[140px] animate-float-medium" />
-      </div>
-
-      {/* Unified Header */}
+    <div className="min-h-screen bg-white text-slate-900 font-sans relative overflow-x-hidden flex flex-col justify-between selection:bg-blue-600 selection:text-white">
+      {/* Header */}
       <PublicHeader activePage="blogs" />
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-6 lg:px-12 py-24 text-center relative z-10">
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-white mb-4">
-          Blogs & Insights
-        </h1>
-        <p className="text-slate-400 max-w-xl mx-auto text-base">
-          Halaman artikel dan wawasan teknologi sedang disiapkan. Nantikan artikel menarik dari tim ahli kami.
-        </p>
+      {/* Main Public Blogs Content */}
+      <main className="relative z-10 pt-24 pb-16 flex-1 bg-white">
+        <PublicBlogClient posts={posts} categories={categories} tags={tags} />
       </main>
 
-      {/* Unified Footer */}
+      {/* Footer */}
       <PublicFooter settings={settings} />
     </div>
   );
