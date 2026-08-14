@@ -59,6 +59,12 @@ export type PortfolioProjectWithRelations = PortfolioProject & {
   categories: PortfolioCategory[];
   technologies: PortfolioTechnology[];
   gallery_images: GalleryImage[];
+  client?: {
+    id: string;
+    company_name: string;
+    logo_url: string | null;
+    website: string | null;
+  } | null;
 };
 
 // ─── Server Action State Types ───

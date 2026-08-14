@@ -7,13 +7,18 @@ import {
   Mail,
   Phone,
   ArrowRight,
-  Menu,
-  X,
   CheckCircle2,
   ExternalLink,
+  MapPin,
+  Clock,
+  Sparkles,
+  MessageSquare,
+  ShieldCheck,
+  Building,
 } from "lucide-react";
 import { PublicHeader } from "@/components/landing/public-header";
 import { PublicFooter } from "@/components/landing/public-footer";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { toast } from "sonner";
 import Swal from "sweetalert2";
 import { sendContactMessageAction } from "@/core/actions/contact";
@@ -47,7 +52,6 @@ export function ContactLandingView({
 }: {
   settings: HomeSettings;
 }) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [contactSubmitted, setContactSubmitted] = useState(false);
   const [isSubmittingContact, setIsSubmittingContact] = useState(false);
   const [contactFormData, setContactFormData] = useState({
@@ -79,200 +83,235 @@ export function ContactLandingView({
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 animate-gradient-mesh text-slate-100 font-sans selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
+    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-blue-600 selection:text-white relative overflow-x-hidden flex flex-col justify-between">
       
-      {/* Background Animated Glow */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full bg-gradient-to-br from-blue-600/25 to-cyan-500/15 blur-[130px] animate-float-slow" />
-        <div className="absolute top-[25%] -right-[15%] w-[50%] h-[50%] rounded-full bg-gradient-to-bl from-emerald-500/20 to-teal-600/15 blur-[140px] animate-float-medium" />
-        <div className="absolute -bottom-[10%] left-[20%] w-[45%] h-[45%] rounded-full bg-gradient-to-tr from-indigo-500/20 to-violet-600/15 blur-[130px] animate-pulse-glow" />
-      </div>
-
       {/* ─── HEADER / NAVBAR ─── */}
       <PublicHeader activePage="contact" />
 
-      {/* ─── CONTACT SECTION CONTENT ─── */}
-      <main className="relative z-10 pt-28 pb-16 sm:pt-32 sm:pb-24">
-        <div className="max-w-6xl mx-auto px-6 lg:px-12">
+      {/* ─── MAIN CONTACT CONTENT ─── */}
+      <main className="relative z-10 pt-28 pb-16 sm:pt-32 sm:pb-24 flex-1">
+        <div className="max-w-6xl mx-auto px-6 lg:px-12 space-y-16">
           
-          <div className="text-center mb-12 space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-wider">
-              <Send size={14} />
-              <span>HUBUNGI KAMI</span>
-            </div>
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-white">
-              {settings.contact?.section_title || "Mari Berkolaborasi"}
-            </h1>
-            <p className="text-slate-300 text-base max-w-2xl mx-auto leading-relaxed">
-              {settings.contact?.section_subtitle ||
-                "Hubungi tim kami untuk mendiskusikan kebutuhan arsitektur sistem, perangkat lunak, maupun solusi digital bisnis Anda."}
-            </p>
-          </div>
-
-          <div className="bg-slate-900 rounded-3xl shadow-2xl border border-slate-800 overflow-hidden flex flex-col lg:flex-row">
-            
-            {/* Left Contact Info */}
-            <div className="flex-1 p-8 sm:p-12 bg-slate-900/90 flex flex-col justify-center space-y-8">
-              <div>
-                <h2 className="text-2xl font-bold text-white mb-2">
-                  Informasi Kontak
-                </h2>
-                <p className="text-slate-300 text-sm leading-relaxed">
-                  Tim konsultan dan insinyur kami siap memberikan konsultasi terbaik sesuai skala bisnis Anda.
-                </p>
+          {/* ─── 1. HERO TITLE SECTION ─── */}
+          <ScrollReveal variant="fade-down" delay={50} reAnimate={false}>
+            <div className="text-center max-w-3xl mx-auto space-y-4">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-extrabold uppercase tracking-wider shadow-2xs">
+                <Sparkles size={14} className="text-blue-600 animate-pulse" />
+                <span>Konsultasi & Inquiry Proyek</span>
               </div>
 
-              <div className="space-y-5 pt-2">
-                
-                {/* Email Box */}
-                <a
-                  href={`mailto:${settings.contact?.email || "contact@rineltech.com"}`}
-                  className="flex items-center gap-4 p-4 rounded-2xl bg-slate-800/60 border border-slate-700/80 hover:bg-slate-800 hover:border-blue-500/50 transition-all group"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                    <Mail size={22} />
-                  </div>
-                  <div className="overflow-hidden">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Email Utama</p>
-                    <p className="text-sm sm:text-base font-bold text-white truncate mt-0.5 group-hover:text-blue-400 transition-colors">
-                      {settings.contact?.email || "contact@rineltech.com"}
-                    </p>
-                  </div>
-                </a>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                {settings.contact?.section_title || "Mari Berkolaborasi Bersama Rinel Tech"}
+              </h1>
 
-                {/* WhatsApp / Phone Box */}
-                <a
-                  href={formatWaLink(settings.contact?.whatsapp_number)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-4 p-4 rounded-2xl bg-slate-800/60 border border-slate-700/80 hover:bg-slate-800 hover:border-emerald-500/50 transition-all group"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                    <Phone size={22} />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">WhatsApp / Telepon</p>
-                    <p className="text-sm sm:text-base font-bold text-white mt-0.5 group-hover:text-emerald-400 transition-colors">
-                      +{settings.contact?.whatsapp_number || "628123456789"}
-                    </p>
-                  </div>
-                </a>
-
-                {/* Social Media Links */}
-                <div className="pt-2">
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Media Sosial</p>
-                  <div className="flex items-center gap-3">
-                    <a
-                      href={settings.contact?.linkedin_url || "https://linkedin.com/company/rineltech"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 hover:text-white hover:border-blue-500 text-xs font-bold transition-all"
-                    >
-                      <LinkedinIcon className="text-blue-400" />
-                      <span>LinkedIn</span>
-                      <ExternalLink size={12} className="text-slate-400" />
-                    </a>
-
-                    <a
-                      href={settings.contact?.instagram_url || "https://instagram.com/rineltech"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 hover:text-white hover:border-pink-500 text-xs font-bold transition-all"
-                    >
-                      <InstagramIcon className="text-pink-400" />
-                      <span>Instagram</span>
-                      <ExternalLink size={12} className="text-slate-400" />
-                    </a>
-                  </div>
-                </div>
-
-              </div>
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed font-normal">
+                {settings.contact?.section_subtitle ||
+                  "Hubungi tim konsultan kami untuk berdiskusi mengenai spesifikasi sistem, pengembangan aplikasi, hingga transformasi digital perusahaan Anda."}
+              </p>
             </div>
+          </ScrollReveal>
 
-            {/* Right Message Form */}
-            <div className="flex-1 p-8 sm:p-12 bg-slate-950/80 border-t lg:border-t-0 lg:border-l border-slate-800">
-              {contactSubmitted ? (
-                <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
-                  <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
-                    <CheckCircle2 size={36} />
+          {/* ─── 2. CONTACT CARD GRID (WHITE MODERN ENTERPRISE STYLE) ─── */}
+          <ScrollReveal variant="fade-up" delay={100} reAnimate={false}>
+            <div className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col lg:flex-row transition-all duration-300">
+              
+              {/* Left Contact Information */}
+              <div className="flex-1 p-8 sm:p-12 bg-slate-50/70 border-b lg:border-b-0 lg:border-r border-slate-200/80 flex flex-col justify-between space-y-8">
+                <div className="space-y-3">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-blue-100 text-blue-700 text-[11px] font-extrabold uppercase">
+                    <Building size={14} />
+                    <span>Kantor & Layanan Resmi</span>
                   </div>
-                  <h3 className="text-2xl font-bold text-white">Pesan Terkirim!</h3>
-                  <p className="text-sm text-slate-400 max-w-md">
-                    Terima kasih telah menghubungi Rinel Tech Nusantara. Tim kami akan segera menanggapi pesan Anda.
+                  <h2 className="text-2xl font-extrabold text-slate-900">
+                    Informasi Kontak Lengkap
+                  </h2>
+                  <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                    Tim insinyur dan technical architect kami selalu siap membantu memberikan konsultasi arsitektur terbaik.
                   </p>
-                  <button
-                    onClick={() => setContactSubmitted(false)}
-                    className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition-colors shadow-md"
-                  >
-                    Kirim Pesan Lain
-                  </button>
                 </div>
-              ) : (
-                <form onSubmit={handleFormSubmit} className="space-y-5">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                      Nama Lengkap
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={contactFormData.name}
-                      onChange={(e) => setContactFormData({ ...contactFormData, name: e.target.value })}
-                      placeholder="Masukkan nama Anda"
-                      className="w-full px-4 py-3.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-sm text-white placeholder-slate-500 transition-all"
-                    />
-                  </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                      Email Perusahaan / Pribadi
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={contactFormData.email}
-                      onChange={(e) => setContactFormData({ ...contactFormData, email: e.target.value })}
-                      placeholder="email@perusahaan.com (contoh: nama@domain.com)"
-                      className="w-full px-4 py-3.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-sm text-white placeholder-slate-500 transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                      Pesan / Detail Kebutuhan
-                    </label>
-                    <textarea
-                      rows={4}
-                      required
-                      value={contactFormData.message}
-                      onChange={(e) => setContactFormData({ ...contactFormData, message: e.target.value })}
-                      placeholder="Jelaskan kebutuhan proyek atau konsultasi Anda..."
-                      className="w-full px-4 py-3.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-sm text-white placeholder-slate-500 transition-all resize-none"
-                    ></textarea>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isSubmittingContact}
-                    className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold rounded-xl transition-all duration-300 shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 text-sm tracking-wide flex items-center justify-center gap-2 disabled:opacity-50"
+                <div className="space-y-4">
+                  
+                  {/* Email Box */}
+                  <a
+                    href={`mailto:${settings.contact?.email || "contact@rineltech.com"}`}
+                    className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xl hover:border-blue-400 transition-all duration-300 group"
                   >
-                    {isSubmittingContact ? (
-                      <>
-                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
-                        <span>Memverifikasi & Mengirim...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Kirim Pesan</span>
-                        <Send size={16} />
-                      </>
-                    )}
-                  </button>
-                </form>
-              )}
-            </div>
+                    <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                      <Mail size={22} />
+                    </div>
+                    <div className="overflow-hidden">
+                      <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Email Direct</p>
+                      <p className="text-xs sm:text-sm font-extrabold text-slate-900 truncate mt-0.5 group-hover:text-blue-600 transition-colors">
+                        {settings.contact?.email || "contact@rineltech.com"}
+                      </p>
+                    </div>
+                  </a>
 
-          </div>
+                  {/* WhatsApp Box */}
+                  <a
+                    href={formatWaLink(settings.contact?.whatsapp_number)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-xl hover:border-emerald-400 transition-all duration-300 group"
+                  >
+                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                      <Phone size={22} />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">WhatsApp Fast Response</p>
+                      <p className="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 group-hover:text-emerald-600 transition-colors">
+                        +{settings.contact?.whatsapp_number || "628123456789"}
+                      </p>
+                    </div>
+                  </a>
+
+                  {/* Operational Hours & SLA */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
+                    <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 space-y-1">
+                      <span className="text-[10px] font-extrabold text-slate-400 uppercase flex items-center gap-1">
+                        <Clock size={12} className="text-blue-600" /> Jam Operasional
+                      </span>
+                      <p className="font-extrabold text-slate-800 text-[11px]">Senin - Jumat: 08:00 - 17:00 WIB</p>
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 space-y-1">
+                      <span className="text-[10px] font-extrabold text-slate-400 uppercase flex items-center gap-1">
+                        <ShieldCheck size={12} className="text-emerald-600" /> Response Time SLA
+                      </span>
+                      <p className="font-extrabold text-slate-800 text-[11px]">&lt; 24 Jam Kerja</p>
+                    </div>
+                  </div>
+
+                  {/* Social Media Links */}
+                  <div className="pt-2">
+                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-2.5">
+                      Kunjungi Media Sosial Kami
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <a
+                        href={settings.contact?.linkedin_url || "https://linkedin.com/company/rineltech"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-blue-600 hover:border-blue-300 text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                      >
+                        <LinkedinIcon className="text-blue-600" />
+                        <span>LinkedIn</span>
+                        <ExternalLink size={12} className="text-slate-400" />
+                      </a>
+
+                      <a
+                        href={settings.contact?.instagram_url || "https://instagram.com/rineltech"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-pink-600 hover:border-pink-300 text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                      >
+                        <InstagramIcon className="text-pink-600" />
+                        <span>Instagram</span>
+                        <ExternalLink size={12} className="text-slate-400" />
+                      </a>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              {/* Right Form Message Panel */}
+              <div className="flex-1 p-8 sm:p-12 bg-white flex flex-col justify-center">
+                {contactSubmitted ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-4 animate-fade-in">
+                    <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-200 shadow-sm">
+                      <CheckCircle2 size={36} />
+                    </div>
+                    <h3 className="text-2xl font-extrabold text-slate-900">Pesan Terkirim!</h3>
+                    <p className="text-xs sm:text-sm text-slate-600 max-w-md leading-relaxed">
+                      Terima kasih telah menghubungi Rinel Tech Nusantara. Tim konsultan kami akan memproses dan merespons pesan Anda segera.
+                    </p>
+                    <button
+                      onClick={() => setContactSubmitted(false)}
+                      className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold rounded-xl transition-all shadow-md cursor-pointer"
+                    >
+                      Kirim Pesan Lain
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleFormSubmit} className="space-y-5">
+                    <div className="border-b border-slate-100 pb-4">
+                      <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        <MessageSquare className="text-blue-600" size={20} />
+                        <span>Kirim Pesan / Inquiry</span>
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Isi formulir di bawah ini untuk konsultasi awal mengenai kebutuhan proyek Anda.
+                      </p>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-bold text-slate-700">
+                        Nama Lengkap *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={contactFormData.name}
+                        onChange={(e) => setContactFormData({ ...contactFormData, name: e.target.value })}
+                        placeholder="Contoh: Budi Santoso"
+                        className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 outline-none text-xs sm:text-sm text-slate-900 placeholder-slate-400 font-medium transition-all duration-200"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-bold text-slate-700">
+                        Email Perusahaan / Pribadi *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={contactFormData.email}
+                        onChange={(e) => setContactFormData({ ...contactFormData, email: e.target.value })}
+                        placeholder="email@perusahaan.com (contoh: nama@domain.com)"
+                        className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 outline-none text-xs sm:text-sm text-slate-900 placeholder-slate-400 font-medium transition-all duration-200"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-bold text-slate-700">
+                        Pesan / Detail Kebutuhan Proyek *
+                      </label>
+                      <textarea
+                        rows={4}
+                        required
+                        value={contactFormData.message}
+                        onChange={(e) => setContactFormData({ ...contactFormData, message: e.target.value })}
+                        placeholder="Jelaskan secara singkat alur fitur atau tujuan proyek digital Anda..."
+                        className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 outline-none text-xs sm:text-sm text-slate-900 placeholder-slate-400 font-medium transition-all duration-200 resize-none"
+                      ></textarea>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isSubmittingContact}
+                      className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-2xl transition-all duration-300 shadow-md hover:shadow-xl hover:-translate-y-0.5 text-xs sm:text-sm tracking-wide flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    >
+                      {isSubmittingContact ? (
+                        <>
+                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                          <span>Memverifikasi & Mengirim...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Kirim Pesan</span>
+                          <Send size={15} />
+                        </>
+                      )}
+                    </button>
+                  </form>
+                )}
+              </div>
+
+            </div>
+          </ScrollReveal>
+
         </div>
       </main>
 

@@ -146,6 +146,42 @@ export async function getClients(): Promise<ClientWithRelations[]> {
   return clientsWithRelations;
 }
 
+export async function getPublicClients(): Promise<ClientWithRelations[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .select(`
+      *,
+      industry:client_industries(*)
+    `)
+    .eq("is_public", true)
+    .order("created_at", { ascending: false });
+
+  if (error) return [];
+
+  const clientsWithRelations = await Promise.all(
+    (data || []).map(async (client) => {
+      let project_count = 0;
+      try {
+        const { count } = await supabase
+          .from("portfolio_projects")
+          .select("id", { count: "exact", head: true })
+          .eq("client_id", client.id);
+        if (count !== null) project_count = count;
+      } catch (e) {
+        // Fallback if column client_id does not exist
+      }
+
+      return {
+        ...client,
+        project_count,
+      } as ClientWithRelations;
+    })
+  );
+
+  return clientsWithRelations;
+}
+
 export async function createClientAction(
   _prevState: ClientFormState,
   formData: FormData,

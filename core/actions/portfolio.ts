@@ -317,11 +317,23 @@ export async function getProjects(): Promise<PortfolioProjectWithRelations[]> {
         .eq("project_id", project.id)
         .order("sort_order", { ascending: true });
 
+      // Client info
+      let client = null;
+      if (project.client_id) {
+        const { data: clientData } = await supabase
+          .from("clients")
+          .select("id, company_name, logo_url, website")
+          .eq("id", project.client_id)
+          .maybeSingle();
+        client = clientData ?? null;
+      }
+
       return {
         ...project,
         technologies,
         categories,
         gallery_images: gallery ?? [],
+        client,
       } as PortfolioProjectWithRelations;
     }),
   );
@@ -635,4 +647,278 @@ export async function toggleFeatured(
       ? "Proyek ditandai sebagai featured."
       : "Proyek dihapus dari featured.",
   };
+}
+
+// ═══════════════════════════════════════════════════════
+// PUBLIC ACTIONS
+// ═══════════════════════════════════════════════════════
+
+export async function getPublicProjects(): Promise<PortfolioProjectWithRelations[]> {
+  const supabase = await createClient();
+
+  const { data: projects, error } = await supabase
+    .from("portfolio_projects")
+    .select("*")
+    .eq("status", "published")
+    .order("is_featured", { ascending: false })
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Failed to fetch public portfolio projects:", error);
+    return [];
+  }
+
+  const projectsWithRelations = await Promise.all(
+    (projects ?? []).map(async (project) => {
+      const { data: techJunctions } = await supabase
+        .from("portfolio_project_technologies")
+        .select("technology_id")
+        .eq("project_id", project.id);
+
+      let technologies: PortfolioTechnology[] = [];
+      if (techJunctions && techJunctions.length > 0) {
+        const techIds = techJunctions.map((j) => j.technology_id);
+        const { data: techs } = await supabase
+          .from("portfolio_technologies")
+          .select("*")
+          .in("id", techIds);
+        technologies = techs ?? [];
+      }
+
+      const { data: catJunctions } = await supabase
+        .from("portfolio_project_categories")
+        .select("category_id")
+        .eq("project_id", project.id);
+
+      let categories: PortfolioCategory[] = [];
+      if (catJunctions && catJunctions.length > 0) {
+        const catIds = catJunctions.map((j) => j.category_id);
+        const { data: cats } = await supabase
+          .from("portfolio_categories")
+          .select("*")
+          .in("id", catIds);
+        categories = cats ?? [];
+      }
+
+      const { data: gallery } = await supabase
+        .from("portfolio_gallery_images")
+        .select("*")
+        .eq("project_id", project.id)
+        .order("sort_order", { ascending: true });
+
+      let client = null;
+      if (project.client_id) {
+        const { data: clientData } = await supabase
+          .from("clients")
+          .select("id, company_name, logo_url, website")
+          .eq("id", project.client_id)
+          .maybeSingle();
+        client = clientData ?? null;
+      }
+
+      return {
+        ...project,
+        technologies,
+        categories,
+        gallery_images: gallery ?? [],
+        client,
+      } as PortfolioProjectWithRelations;
+    })
+  );
+
+  return projectsWithRelations;
+}
+
+export async function getPortfolioProjectBySlug(slug: string): Promise<PortfolioProjectWithRelations | null> {
+  if (!slug) return null;
+  const supabase = await createClient();
+
+  const { data: project, error } = await supabase
+    .from("portfolio_projects")
+    .select("*")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (error || !project) return null;
+
+  const { data: techJunctions } = await supabase
+    .from("portfolio_project_technologies")
+    .select("technology_id")
+    .eq("project_id", project.id);
+
+  let technologies: PortfolioTechnology[] = [];
+  if (techJunctions && techJunctions.length > 0) {
+    const techIds = techJunctions.map((j) => j.technology_id);
+    const { data: techs } = await supabase
+      .from("portfolio_technologies")
+      .select("*")
+      .in("id", techIds);
+    technologies = techs ?? [];
+  }
+
+  const { data: catJunctions } = await supabase
+    .from("portfolio_project_categories")
+    .select("category_id")
+    .eq("project_id", project.id);
+
+  let categories: PortfolioCategory[] = [];
+  if (catJunctions && catJunctions.length > 0) {
+    const catIds = catJunctions.map((j) => j.category_id);
+    const { data: cats } = await supabase
+      .from("portfolio_categories")
+      .select("*")
+      .in("id", catIds);
+    categories = cats ?? [];
+  }
+
+  const { data: gallery } = await supabase
+    .from("portfolio_gallery_images")
+    .select("*")
+    .eq("project_id", project.id)
+    .order("sort_order", { ascending: true });
+
+  let client = null;
+  if (project.client_id) {
+    const { data: clientData } = await supabase
+      .from("clients")
+      .select("id, company_name, logo_url, website")
+      .eq("id", project.client_id)
+      .maybeSingle();
+    client = clientData ?? null;
+  }
+
+  return {
+    ...project,
+    technologies,
+    categories,
+    gallery_images: gallery ?? [],
+    client,
+  } as PortfolioProjectWithRelations;
+}
+
+export async function incrementPortfolioViews(id: string): Promise<void> {
+  if (!id) return;
+  const supabase = await createClient();
+  const { data: project } = await supabase
+    .from("portfolio_projects")
+    .select("view_count")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (project) {
+    await supabase
+      .from("portfolio_projects")
+      .update({ view_count: (project.view_count || 0) + 1 })
+      .eq("id", id);
+  }
+}
+
+export async function getRelatedPortfolioProjects(
+  currentProjectId: string,
+  categoryIds: string[] = [],
+  limit: number = 3
+): Promise<PortfolioProjectWithRelations[]> {
+  const supabase = await createClient();
+
+  let projectIds: string[] = [];
+
+  if (categoryIds.length > 0) {
+    const { data: matchingCats } = await supabase
+      .from("portfolio_project_categories")
+      .select("project_id")
+      .in("category_id", categoryIds)
+      .neq("project_id", currentProjectId);
+
+    if (matchingCats && matchingCats.length > 0) {
+      projectIds = Array.from(new Set(matchingCats.map((m) => m.project_id)));
+    }
+  }
+
+  let query = supabase
+    .from("portfolio_projects")
+    .select("*")
+    .eq("status", "published")
+    .neq("id", currentProjectId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (projectIds.length > 0) {
+    query = query.in("id", projectIds);
+  }
+
+  const { data: projects } = await query;
+  let finalProjects = projects ?? [];
+
+  if (finalProjects.length < limit) {
+    const existingIds = [currentProjectId, ...finalProjects.map((p) => p.id)];
+    const { data: fallbackProjects } = await supabase
+      .from("portfolio_projects")
+      .select("*")
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .limit(limit * 2);
+
+    if (fallbackProjects) {
+      const filteredFallback = fallbackProjects.filter(p => !existingIds.includes(p.id));
+      finalProjects = [...finalProjects, ...filteredFallback].slice(0, limit);
+    }
+  }
+
+  return Promise.all(
+    finalProjects.slice(0, limit).map(async (project) => {
+      const { data: techJunctions } = await supabase
+        .from("portfolio_project_technologies")
+        .select("technology_id")
+        .eq("project_id", project.id);
+
+      let technologies: PortfolioTechnology[] = [];
+      if (techJunctions && techJunctions.length > 0) {
+        const techIds = techJunctions.map((j) => j.technology_id);
+        const { data: techs } = await supabase
+          .from("portfolio_technologies")
+          .select("*")
+          .in("id", techIds);
+        technologies = techs ?? [];
+      }
+
+      const { data: catJunctions } = await supabase
+        .from("portfolio_project_categories")
+        .select("category_id")
+        .eq("project_id", project.id);
+
+      let categories: PortfolioCategory[] = [];
+      if (catJunctions && catJunctions.length > 0) {
+        const catIds = catJunctions.map((j) => j.category_id);
+        const { data: cats } = await supabase
+          .from("portfolio_categories")
+          .select("*")
+          .in("id", catIds);
+        categories = cats ?? [];
+      }
+
+      const { data: gallery } = await supabase
+        .from("portfolio_gallery_images")
+        .select("*")
+        .eq("project_id", project.id)
+        .order("sort_order", { ascending: true });
+
+      let client = null;
+      if (project.client_id) {
+        const { data: clientData } = await supabase
+          .from("clients")
+          .select("id, company_name, logo_url, website")
+          .eq("id", project.client_id)
+          .maybeSingle();
+        client = clientData ?? null;
+      }
+
+      return {
+        ...project,
+        technologies,
+        categories,
+        gallery_images: gallery ?? [],
+        client,
+      } as PortfolioProjectWithRelations;
+    })
+  );
 }

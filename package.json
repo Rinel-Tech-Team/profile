@@ -23,6 +23,7 @@
     "apexcharts": "^6.6.1",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.10.0",
+    "html2pdf.js": "^0.14.0",
     "jose": "^6.2.7",
     "lucide-react": "^1.27.0",
     "next": "^16.2.12",

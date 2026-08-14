@@ -1,38 +1,65 @@
-import { getHomeSettings } from "@/core/actions/home";
+import React from "react";
 import type { Metadata } from "next";
+import { getHomeSettings } from "@/core/actions/home";
+import {
+  getPublicProjects,
+  getCategories,
+  getTechnologies,
+} from "@/core/actions/portfolio";
 import { PublicHeader } from "@/components/landing/public-header";
 import { PublicFooter } from "@/components/landing/public-footer";
+import { PublicPortfolioClient } from "@/components/landing/portfolio/public-portfolio-client";
 
 export const metadata: Metadata = {
-  title: "Portfolio | Rinel Tech Nusantara",
-  description: "Portofolio proyek dan studi kasus sukses dari Rinel Tech Nusantara.",
+  title: "Portofolio Proyek & Studi Kasus | Rinel Tech Nusantara",
+  description:
+    "Jelajahi portofolio proyek pengembangan web, sistem informasi enterprise, integrasi cloud, dan solusi transformasi digital dari Rinel Tech Nusantara.",
+  keywords: [
+    "Portofolio Rinel Tech",
+    "Studi Kasus Software Engineering",
+    "Web App Showcase",
+    "Transformasi Digital Indonesia",
+    "Proyek IT Consultan",
+    "Rinel Tech Nusantara",
+  ],
+  openGraph: {
+    title: "Portofolio Proyek & Studi Kasus | Rinel Tech Nusantara",
+    description:
+      "Showcase proyek perangkat lunak dan transformasi digital unggulan dari tim Rinel Tech Nusantara.",
+    type: "website",
+    siteName: "Rinel Tech Nusantara",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Portofolio Proyek & Studi Kasus | Rinel Tech Nusantara",
+    description:
+      "Showcase proyek perangkat lunak dan transformasi digital unggulan dari tim Rinel Tech Nusantara.",
+  },
 };
 
 export default async function PortfolioPublicPage() {
-  const settings = await getHomeSettings("published");
+  const [settings, projects, categories, technologies] = await Promise.all([
+    getHomeSettings("published"),
+    getPublicProjects(),
+    getCategories(),
+    getTechnologies(),
+  ]);
 
   return (
-    <div className="min-h-screen bg-slate-950 animate-gradient-mesh text-slate-100 font-sans relative overflow-x-hidden flex flex-col justify-between">
-      {/* Background Animated Glow */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full bg-gradient-to-br from-blue-600/25 to-cyan-500/15 blur-[130px] animate-float-slow" />
-        <div className="absolute top-[25%] -right-[15%] w-[50%] h-[50%] rounded-full bg-gradient-to-bl from-emerald-500/20 to-teal-600/15 blur-[140px] animate-float-medium" />
-      </div>
-
-      {/* Unified Header */}
+    <div className="min-h-screen bg-white text-slate-900 font-sans relative overflow-x-hidden flex flex-col justify-between selection:bg-blue-600 selection:text-white">
+      {/* Header */}
       <PublicHeader activePage="portfolio" />
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-6 lg:px-12 py-24 text-center relative z-10">
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-white mb-4">
-          Portofolio Proyek
-        </h1>
-        <p className="text-slate-400 max-w-xl mx-auto text-base">
-          Eksplorasi portofolio proyek lengkap perangkat lunak dan transformasi digital kami.
-        </p>
+      {/* Main Portfolio Content */}
+      <main className="relative z-10 pt-24 pb-16 flex-1 bg-white">
+        <PublicPortfolioClient
+          projects={projects}
+          categories={categories}
+          technologies={technologies}
+        />
       </main>
 
-      {/* Unified Footer */}
+      {/* Footer */}
       <PublicFooter settings={settings} />
     </div>
   );
